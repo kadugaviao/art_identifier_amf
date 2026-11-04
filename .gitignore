@@ -7,3 +7,8 @@ frontend/public/ar/*.js
 frontend/public/fonts/
 backend/target/
 backend/data/
+# IDE (gerado pelo Eclipse/VS Code Java)
+.classpath
+.project
+.settings/
+.factorypath
