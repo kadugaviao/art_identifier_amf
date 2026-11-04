@@ -107,12 +107,18 @@ CREATE TABLE artwork (
 | Método | Rota | Descrição |
 |---|---|---|
 | GET | `/api/artworks` | Lista as obras (o front carrega uma vez ao abrir) |
-| POST | `/api/artworks/{id}/tts` | Regera o áudio da obra |
+| POST | `/api/artworks/{id}/tts` | Regera o áudio da obra; exige header `X-Admin-Token` = `ADMIN_TOKEN` (401 sem ele; sem `ADMIN_TOKEN` configurado, fica desativado) |
+| GET | `/actuator/health` | Health check |
 
 ```json
 [{ "id": 1, "targetIndex": 0, "title": "A Grande Onda de Kanagawa",
-   "artist": "Katsushika Hokusai", "story": "...", "audioUrl": "/media/audio/grande-onda.mp3" }]
+   "artist": "Katsushika Hokusai, c. 1831", "story": "...",
+   "audioUrl": "/media/audio/grande-onda-220c752d.mp3" }]
 ```
+- O nome do MP3 leva os 8 primeiros hex do SHA-256 do texto: cache imutável no
+  navegador, e na inicialização o back-end regera sozinho o áudio de obras cujo texto
+  mudou no banco (o arquivo antigo é apagado).
+- `/media/audio/*` é servido pelo `ResourceHandler` do Spring (HTTP Range/206, exigido pelo Safari).
 
 ## 9. Observações técnicas
 - **HTTPS:** a câmera exige HTTPS. O Spring roda em HTTP e, para o celular, usa-se
@@ -202,8 +208,10 @@ art_identifier_amf/
   em `static/` (Maven) → imagem final `eclipse-temurin:21-jre` (Ubuntu, **não** alpine:
   o binário do Piper precisa de glibc) com `ffmpeg`, o binário do Piper e o modelo
   da voz. O compose usa a raiz como contexto para enxergar as duas pastas.
-- `.env.example`: credenciais do Postgres, `ELEVENLABS_API_KEY`,
-  `ELEVENLABS_VOICE_ID`, `PIPER_VOICE`.
+- `.env.example`: credenciais do Postgres, `ADMIN_TOKEN`, `ELEVENLABS_API_KEY`,
+  `ELEVENLABS_VOICE_ID`.
+- Postgres do compose publicado em `127.0.0.1:5433` (a 5432 costuma já estar em uso
+  por outro Postgres local).
 
 ## 13. Ordem de implementação
 1. **Conteúdo:** 3 imagens, `targets.mind`, 3 textos.
