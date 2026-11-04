@@ -31,6 +31,7 @@ management:
 app:
   admin-token: ${ADMIN_TOKEN:} # vazio = regerar áudio pela API desativado
   audio-dir: ${AUDIO_DIR:./data/audio}
+  tunnel-metrics-url: ${TUNNEL_METRICS_URL:} # cloudflared /quicktunnel, usado pela página /qr
   tts:
     elevenlabs-api-key: ${ELEVENLABS_API_KEY:}
     elevenlabs-voice-id: ${ELEVENLABS_VOICE_ID:}
