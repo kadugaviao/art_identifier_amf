@@ -1,64 +1,228 @@
 # Protótipo: Sistema de identificação de obras do museu da Antonio Meneghetti Faculdade (AMF)
 
-## Objetivo
-Criar um protótipo funcional de um sistema web em que o visitante aponta a câmera
-do celular para uma obra e recebe um texto em realidade aumentada com a história
-da obra, acompanhado de narração por voz de IA.
+> **Teste inicial.** Objetivo é provar que o fluxo funciona no celular. Sem design,
+> sem painel admin, sem otimizações de produção.
 
-O foco agora é **apenas funcionalidade**, para teste. Design não é prioridade.
+## 1. Objetivo
+Sistema web em que o visitante aponta a câmera do celular para uma obra e recebe um
+texto em realidade aumentada com a história da obra, acompanhado de narração por voz de IA.
 
-## Fluxo do usuário
+## 2. Fluxo do usuário
 1. O visitante escaneia um QR code, que abre o site no navegador do celular.
-2. A página inicial tem um botão para abrir a câmera.
-3. Ao tocar no botão, a câmera abre em tela cheia dentro do próprio site
-   (sem sair para o app de câmera do celular).
+2. A página inicial tem um botão **"Abrir câmera"**.
+3. Ao tocar, a câmera abre ocupando a tela inteira dentro do site
+   (100% do viewport — não usar Fullscreen API, que o iPhone não suporta).
 4. O visitante aponta a câmera para uma obra.
-5. O sistema identifica a obra e:
-   - exibe um texto com a história dela em uma cena A-Frame, sobre a imagem da câmera;
-   - toca uma narração em voz de IA com o mesmo conteúdo.
+5. O sistema identifica a obra e toca a narração. O título e o artista aparecem em RA,
+   presos à obra (cena A-Frame); a história completa aparece num painel fixo na parte
+   de baixo da tela, com letra de tamanho constante e rolagem (o texto em RA acompanha
+   o tamanho da obra e fica ilegível em obras pequenas ou distantes).
 
-## Conteúdo
-- Ainda não temos acesso às obras autorais de Antonio Meneghetti.
-- Para o teste, escolha algumas obras famosas (ex.: 3 a 5) e escreva para cada uma
-  um texto curto e direto contando sua história, que servirá também de roteiro
-  para a narração.
+Regras mínimas:
+- Se a obra sair do quadro, o texto some mas a narração continua; ao reencontrar a
+  mesma obra, a narração não reinicia.
+- Se outra obra for reconhecida, troca o texto e a narração.
+- Botão HTML **"Fechar câmera"** (desliga a câmera e para o áudio), clicável a qualquer
+  momento, inclusive durante o carregamento.
+- Funciona com o celular em pé ou deitado: ao girar, o MindAR é reiniciado com a câmera
+  na nova orientação (ele lê o tamanho da câmera só ao iniciar).
+- Câmera pedida em HD (1280×720, foco contínuo); sem isso o navegador entrega ~640×480.
 
-## Reconhecimento das obras
-- Usar MindAR (image tracking) integrado ao A-Frame, rodando no navegador.
-- As imagens das obras são compiladas em um único arquivo .mind; o targetIndex
-  identifica a obra, e o front busca no back-end o texto e o áudio correspondentes.
+## 3. Conteúdo
+- 3 obras em domínio público: **A Grande Onda de Kanagawa** (Hokusai),
+  **A Noite Estrelada** (Van Gogh), **O Grito** (Munch).
+- Um texto curto por obra (~80–100 palavras), usado na tela e na narração.
+- Teste feito apontando para a obra impressa ou na tela de um notebook.
 
-## Narração
-- A narração será **gerada previamente** via TTS (text-to-speech): um arquivo de
-  áudio por obra em AAC-LC (.m4a), mono, 48–64 kbps, formato escolhido por ter
-  suporte em praticamente todos os navegadores de celular (Android e iOS) e ser
-  mais leve que MP3.
-- Os arquivos ficam armazenados e são servidos pelo back-end. Quando a obra é
-  reconhecida, o front recebe o texto e a URL do áudio e toca a narração na hora,
-  sem esperar geração.
-- O back-end deve ter um endpoint ou script para gerar (ou regerar) o áudio de uma
-  obra sempre que o texto dela for criado ou alterado.
-- Recomende o serviço de TTS mais adequado para narração em português
-  (ex.: OpenAI TTS, ElevenLabs, Google Cloud TTS, Piper), explicando o motivo
-  da escolha.
+## 4. Reconhecimento (MindAR + A-Frame)
+- **Versões fixas: A-Frame 1.5.0 + mind-ar 1.2.5** — é a combinação usada na
+  documentação oficial do MindAR. O mind-ar 1.2.5 é a última versão publicada
+  (jan/2024) e o projeto está praticamente parado; versões mais novas do A-Frame
+  (1.6+) não são garantidas com ele.
+- Para não ter problema no futuro:
+  - Instalar via **npm com versão exata** (`"aframe": "1.5.0"`, `"mind-ar": "1.2.5"`,
+    sem `^`) e copiar os arquivos `dist` para `frontend/public/ar/` no build.
+    Nada carregado de CDN em tempo de execução.
+  - Todo o código que fala com MindAR/A-Frame fica **isolado em `features/ar/`**,
+    atrás de uma interface simples (`onTargetFound(index)`, `onTargetLost(index)`,
+    `start()`, `stop()`). Se um dia for preciso trocar o MindAR por outra biblioteca,
+    só essa pasta muda.
+- Imagens compiladas num único `targets.mind` por script, sem passo manual:
+  `npm run compile-targets` (`frontend/scripts/compile-targets.mjs`) usa o
+  `OfflineCompiler` que já vem no pacote `mind-ar` (~10 s por imagem, em CPU).
+  No Node 24 é preciso `"overrides": { "canvas": "^3.2.0" }` no `package.json`
+  (o `canvas` 2.x exigido pelo mind-ar não instala no Node 24).
+  Arquivos-fonte nomeados com o índice (`00-grande-onda.jpg`, `01-...`) e compilados
+  nessa ordem.
+- O `targetIndex` (posição da imagem no `.mind`: 0, 1, 2) fica **numa coluna do banco**,
+  junto com a obra. É a forma mais simples: um único lugar define "índice 0 = A Grande
+  Onda", sem tabela de mapeamento duplicada no front.
 
-## Arquitetura
-- Usar Spec Driven Development: começar pela especificação (requisitos, fluxos,
-  contratos da API e critérios de aceite) antes de implementar.
+## 5. Narração
+- Gerada previamente via TTS, um arquivo por obra.
+- **Formato: MP3, mono, 44,1 kHz, 64 kbps** (~480 KB por minuto).
+  - Comparação para fala curta pré-gravada no celular:
+    - **MP3**: toca em 100% dos navegadores (iOS e Android), o TTS já entrega pronto. ✅
+    - **AAC (.m4a)**: qualidade parecida a 64 kbps, mas a ElevenLabs não entrega em
+      `.m4a`; exigiria converter todo áudio, não só o do Piper.
+    - **Opus**: o mais leve, mas o suporte no Safari/iOS é inconsistente entre versões.
+  - Para 3 áudios de ~45 s, a diferença de tamanho entre eles é irrelevante;
+    compatibilidade é o que importa.
+- **TTS recomendado: ElevenLabs** (`eleven_multilingual_v2`) — voz mais natural em
+  pt-BR; 3 textos cabem no plano gratuito. Alternativa: Google Cloud TTS.
+- Arquivos salvos em `/data/audio` (volume Docker) e servidos pelo Spring em `/media/audio/`.
+- Geração: na inicialização, o back-end gera o áudio das obras que ainda não têm.
+  Endpoint `POST /api/artworks/{id}/tts` para regerar após mudar o texto.
+- **Sem `ELEVENLABS_API_KEY`: Piper** (local, grátis, roda em CPU), voz
+  **`pt_BR-faber-medium`** (troca por `PIPER_VOICE`, ex.: `pt_BR-cadu-medium`).
+  - Por que Piper e não Kokoro 82M: o Piper tem 4 vozes treinadas em pt-BR
+    (faber, cadu e jeff com dados CC0, livres para uso comercial); o Kokoro é
+    focado em inglês e a própria documentação avisa que o suporte a outros idiomas
+    pode ser fraco. Em pt-BR, Piper é a aposta mais segura.
+  - Fluxo: texto → `piper` (WAV) → `ffmpeg` → MP3 mono 64 kbps, para manter um só formato.
+  - Piper é voz de teste; para a narração final do museu, ElevenLabs.
 
-## Stack
-- Front-end: React (com A-Frame para a exibição em RA)
-- Back-end: Java (Spring Boot)
+## 6. Stack
+- Front: React 18 + TypeScript + Vite, com A-Frame/MindAR.
+- Back: Java 21 + Spring Boot 3, Maven, Spring Data JPA, Flyway.
+- Banco: PostgreSQL 17 (uma tabela).
+- Docker Compose com dois serviços: `db` (Postgres) e `app` (Spring Boot, que serve
+  o site React, a API e os áudios no mesmo endereço).
 
-## Observações técnicas
-- A cena A-Frame/MindAR deve ficar isolada em um componente React, sem o React
-  gerenciar os elementos da cena, e ser carregada sob demanda (lazy load).
-- Usar fonte MSDF com caracteres latinos para exibir acentos em português.
-- O Spring Boot serve também o build do React (mesmo domínio, HTTPS).
-- O toque no botão de abrir a câmera deve desbloquear a reprodução de áudio no iOS.
+## 7. Banco
+Uma tabela, criada e populada via Flyway:
+```sql
+CREATE TABLE artwork (
+  id           BIGSERIAL PRIMARY KEY,
+  target_index SMALLINT     NOT NULL UNIQUE,
+  slug         VARCHAR(80)  NOT NULL UNIQUE,
+  title        VARCHAR(200) NOT NULL,
+  artist       VARCHAR(200) NOT NULL,
+  story        TEXT         NOT NULL,
+  audio_file   VARCHAR(255)
+);
+```
 
-## O que espero receber
-1. A especificação do sistema.
-2. A recomendação do serviço de TTS.
-3. A estrutura do projeto (front e back).
-4. A implementação passo a passo, pronta para rodar e testar no celular.
+## 8. API
+| Método | Rota | Descrição |
+|---|---|---|
+| GET | `/api/artworks` | Lista as obras (o front carrega uma vez ao abrir) |
+| POST | `/api/artworks/{id}/tts` | Regera o áudio da obra |
+
+```json
+[{ "id": 1, "targetIndex": 0, "title": "A Grande Onda de Kanagawa",
+   "artist": "Katsushika Hokusai", "story": "...", "audioUrl": "/media/audio/grande-onda.mp3" }]
+```
+
+## 9. Observações técnicas
+- **HTTPS:** a câmera exige HTTPS. O Spring roda em HTTP e, para o celular, usa-se
+  **Cloudflare Quick Tunnel**, rodado pela imagem Docker, sem instalar nada
+  (`docker run --rm --network host cloudflare/cloudflared tunnel --url http://localhost:8080`),
+  que gera uma URL `https://...trycloudflare.com` válida. O QR code aponta para ela.
+- **Cena isolada:** a cena A-Frame/MindAR é injetada num `div` via `ref`; o React não
+  gerencia os elementos da cena. A página da câmera é carregada sob demanda
+  (`React.lazy`); A-Frame/MindAR só **executam** depois do toque no botão.
+  Ao fechar, parar o MindAR e a câmera.
+- **Carregamento rápido** (medido em 4G simulado: de 6,3 s para 2,0 s até a câmera
+  ficar pronta):
+  - depois que a tela inicial aparece, os scripts de RA e o `targets.mind` já começam
+    a baixar em segundo plano (sem executar);
+  - os scripts baixam em paralelo (`async = false` mantém a ordem de execução);
+  - o `targets.mind` é baixado pelo app e passado ao MindAR como blob URL (senão o
+    MindAR só o pede depois que a câmera abre);
+  - os ~1,3 s restantes são o MindAR preparando o reconhecimento no aparelho (não dá
+    para reduzir sem alterar a biblioteca).
+  - **No Spring:** compressão gzip ligada para JS e `application/octet-stream`
+    (os scripts caem de 3,1 MB para ~0,7 MB) e `Cache-Control` com `max-age` em
+    `/ar/*`, `/fonts/*` e `/assets/*`, para o pré-carregamento ser reaproveitado.
+- **Texto com acentos:** usar **`aframe-troika-text`** (versão exata, compatível com
+  A-Frame 1.1–1.7). Ele desenha o texto a partir de uma fonte comum (`.woff`/`.ttf`),
+  então acentos funcionam direto, sem gerar fonte especial.
+  (A alternativa — fonte MSDF do A-Frame — exige gerar um arquivo de fonte com os
+  caracteres acentuados usando `msdf-bmfont-xml`; mais trabalho para o mesmo resultado.)
+- **Áudio no iOS:** usar um único elemento `<audio>`. No toque em "Abrir câmera",
+  antes de qualquer `await`, tocar um MP3 silencioso curto e pausar; depois só
+  trocar o `src` para cada narração.
+
+## 10. Front-end (React) — organização
+Boas práticas: código organizado por funcionalidade (`features/`), TypeScript estrito,
+sem biblioteca de estado global (o estado cabe em hooks + props). Só vira componente
+ou arquivo próprio o que é reutilizado ou isola uma biblioteca externa.
+
+```
+frontend/src/
+├── main.tsx
+├── App.tsx                      # alterna entre HomePage e ScanPage (estado simples, sem router)
+├── pages/
+│   ├── HomePage.tsx             # título + botão "Abrir câmera"
+│   └── ScanPage.tsx             # (lazy) RA + narração + botão "Fechar câmera"
+├── features/
+│   ├── artworks/
+│   │   └── artworks.ts          # tipo Artwork + fetch de /api/artworks
+│   ├── ar/                      # ÚNICO lugar que conhece MindAR/A-Frame
+│   │   ├── loadArScripts.ts     # injeta aframe → mindar → troika em sequência (uma vez)
+│   │   └── ArScene.tsx          # monta/desmonta a <a-scene>, painel de texto, emite found/lost
+│   └── narration/
+│       └── narrator.ts          # elemento <audio> único, unlock iOS, play/stop
+└── styles.css
+frontend/public/
+├── ar/                          # aframe, mindar, troika (copiados do npm), targets.mind
+├── fonts/                       # fonte .woff usada pelo troika
+└── audio/silence.mp3            # desbloqueio de áudio iOS
+```
+
+## 11. Back-end (Spring Boot) — organização
+```
+backend/src/main/
+├── java/br/edu/amf/artid/
+│   ├── ArtIdApplication.java
+│   ├── artwork/                 # Artwork (entity), ArtworkRepository,
+│   │                            # ArtworkService, ArtworkController, ArtworkDto
+│   ├── tts/                     # TtsService: ElevenLabs se houver chave, senão Piper
+│   │                            # (processo local + ffmpeg); geração no startup
+│   └── config/                  # WebConfig: /media/audio, fallback do SPA
+└── resources/
+    ├── application.yml
+    └── db/migration/            # V1__create_artwork.sql, V2__seed_artworks.sql
+```
+
+## 12. Estrutura do repositório
+```
+art_identifier_amf/
+├── specs.md
+├── README.md                    # como rodar, compilar o .mind, gerar áudios, QR code
+├── docker-compose.yml           # db + app
+├── .env.example
+├── content/targets/             # imagens-fonte do .mind
+├── backend/                     # projeto Spring Boot (pom.xml, Dockerfile)
+└── frontend/                    # projeto React (package.json, vite.config.ts)
+```
+- `backend/Dockerfile` multi-stage: build do front (`node:22-slim`, não alpine: o
+  `canvas` usado pelo compilador do MindAR precisa de glibc) → build do back com o front
+  em `static/` (Maven) → imagem final `eclipse-temurin:21-jre` (Ubuntu, **não** alpine:
+  o binário do Piper precisa de glibc) com `ffmpeg`, o binário do Piper e o modelo
+  da voz. O compose usa a raiz como contexto para enxergar as duas pastas.
+- `.env.example`: credenciais do Postgres, `ELEVENLABS_API_KEY`,
+  `ELEVENLABS_VOICE_ID`, `PIPER_VOICE`.
+
+## 13. Ordem de implementação
+1. **Conteúdo:** 3 imagens, `targets.mind`, 3 textos.
+2. **Front React:** HomePage, ScanPage com RA, texto e narração, usando dados fixos
+   num arquivo local (já testável no celular via túnel com `npm run dev`).
+3. **Back-end + Postgres + TTS:** compose com o banco, Flyway, `GET /api/artworks`,
+   geração dos áudios; o front troca os dados fixos pela API.
+4. **Integração:** Dockerfile, Spring servindo o front, túnel, QR code, README.
+
+## 14. Critério de aceite
+- `docker compose up --build` sobe tudo; com o túnel ativo, o QR code abre o site
+  no celular (iPhone/Safari e Android/Chrome).
+- As 3 obras são reconhecidas, o texto aparece com acentos corretos e a narração
+  toca sem toque adicional, inclusive no iPhone.
+
+### Como testar sem iPhone próprio
+- Desenvolvimento: Chrome no notebook com webcam, apontando para a obra no celular.
+- Safari no Mac usa o mesmo motor (WebKit) e pega boa parte dos problemas do iOS,
+  mas não todos (regras de áudio e câmera do iPhone são próprias).
+- Nuvens de dispositivos (BrowserStack etc.) não servem: no iPhone a câmera
+  aparece preta, então não dá para testar o reconhecimento.
+- **O aceite final precisa de um iPhone real** (emprestado serve).
