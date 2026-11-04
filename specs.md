@@ -203,11 +203,17 @@ art_identifier_amf/
 ├── backend/                     # projeto Spring Boot (pom.xml, Dockerfile)
 └── frontend/                    # projeto React (package.json, vite.config.ts)
 ```
-- `backend/Dockerfile` multi-stage: build do front (`node:22-slim`, não alpine: o
-  `canvas` usado pelo compilador do MindAR precisa de glibc) → build do back com o front
-  em `static/` (Maven) → imagem final `eclipse-temurin:21-jre` (Ubuntu, **não** alpine:
-  o binário do Piper precisa de glibc) com `ffmpeg`, o binário do Piper e o modelo
-  da voz. O compose usa a raiz como contexto para enxergar as duas pastas.
+- `backend/Dockerfile` multi-stage: build do front (`node:22-slim`, `npm ci --ignore-scripts`:
+  o `canvas` só serve para compilar o `targets.mind`, que já vem pronto) → build do back
+  com o front em `static/` (Maven) → imagem final `eclipse-temurin:21-jre` (Ubuntu, **não**
+  alpine: o Piper precisa de glibc) com `ffmpeg`, o binário standalone do Piper
+  (release 2023.11.14-2, sem Python) e o modelo da voz; roda como usuário não-root, com
+  healthcheck. O compose usa a raiz como contexto para enxergar as duas pastas.
+- `docker-compose.yml`: `db` + `app` (127.0.0.1:8080, volume de áudio) + `tunnel`
+  (cloudflared). **`docker compose up --build` sobe tudo.**
+- **QR code:** `http://localhost:8080/qr` lê a URL pública do túnel no endpoint
+  `/quicktunnel` do cloudflared e mostra a URL e o QR code (SVG gerado com ZXing).
+  A URL muda a cada subida do túnel.
 - `.env.example`: credenciais do Postgres, `ADMIN_TOKEN`, `ELEVENLABS_API_KEY`,
   `ELEVENLABS_VOICE_ID`.
 - Postgres do compose publicado em `127.0.0.1:5433` (a 5432 costuma já estar em uso
