@@ -1,0 +1,10 @@
+.git
+.claude
+graphify-out
+**/node_modules
+frontend/dist
+frontend/public/ar/*.js
+frontend/public/fonts
+backend/target
+backend/data
+.env
