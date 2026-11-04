@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.env
+graphify-out/
+# copiados do node_modules pelo postinstall (scripts/copy-ar.mjs)
+frontend/public/ar/*.js
+frontend/public/fonts/
