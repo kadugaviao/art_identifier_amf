@@ -1,0 +1,38 @@
+spring:
+  application:
+    name: art-identifier
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/amf_art}
+    username: ${POSTGRES_USER:amf}
+    password: ${POSTGRES_PASSWORD:amf}
+  web:
+    resources:
+      cache:
+        cachecontrol:
+          no-cache: true # index.html sempre revalidado (o resto tem cache próprio no WebConfig)
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+
+server:
+  forward-headers-strategy: framework # respeita X-Forwarded-* do túnel HTTPS
+  compression:
+    enabled: true
+    # application/octet-stream = targets.mind
+    mime-types: text/html,text/css,text/javascript,application/javascript,application/json,application/octet-stream
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+app:
+  admin-token: ${ADMIN_TOKEN:} # vazio = regerar áudio pela API desativado
+  audio-dir: ${AUDIO_DIR:./data/audio}
+  tts:
+    elevenlabs-api-key: ${ELEVENLABS_API_KEY:}
+    elevenlabs-voice-id: ${ELEVENLABS_VOICE_ID:}
+    piper-bin: ${PIPER_BIN:piper}
+    piper-model: ${PIPER_MODEL:./data/voices/pt_BR-faber-medium.onnx}
