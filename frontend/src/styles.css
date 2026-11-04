@@ -1,0 +1,85 @@
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: #111;
+  color: #fff;
+}
+
+.home {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  min-height: 100dvh;
+  padding: 0 16px;
+  text-align: center;
+}
+
+button {
+  font-size: 1.1rem;
+  padding: 0.8rem 1.6rem;
+  border: 0;
+  border-radius: 8px;
+  background: #fff;
+  color: #111;
+}
+
+/* Câmera em tela cheia = 100% do viewport (iPhone não tem Fullscreen API).
+   .scan não é fixed de propósito: assim o botão Fechar fica acima do overlay de loading do MindAR. */
+.ar-container {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+.ar-container a-scene {
+  width: 100%;
+  height: 100%;
+}
+
+/* Botão de VR/tela cheia do A-Frame: aparece mesmo com vr-mode-ui desativado. */
+.a-enter-vr {
+  display: none !important;
+}
+
+.close {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 10;
+}
+
+/* Painel da história: tamanho fixo de tela, legível independentemente do tamanho da obra. */
+.story {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 10;
+  max-height: 40dvh;
+  overflow-y: auto;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  background: rgba(0, 0, 0, 0.8);
+  font-size: 1.05rem;
+  line-height: 1.45;
+}
+
+.story h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.story .artist {
+  margin: 0 0 8px;
+  opacity: 0.75;
+}
+
+.story p {
+  margin: 0;
+}
+
+.status {
+  position: fixed;
+  inset: auto 16px 32px;
+  z-index: 10;
+  text-align: center;
+}
