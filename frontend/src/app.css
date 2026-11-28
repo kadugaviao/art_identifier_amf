@@ -1,0 +1,189 @@
+/*
+ * Layout das duas telas do visitante. Só var(--…) dos tokens; os componentes estão em
+ * src/design-system/components.css. Classes mantidas: .home, .close, .story, .status.
+ */
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  -webkit-text-size-adjust: 100%;
+}
+
+/* ================= Tela inicial ================= */
+.home {
+  --toninho-w: var(--size-toninho-home);
+  box-sizing: border-box;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--space-6);
+  padding: max(var(--space-6), env(safe-area-inset-top)) max(var(--space-5), env(safe-area-inset-right))
+    max(var(--space-6), env(safe-area-inset-bottom)) max(var(--space-5), env(safe-area-inset-left));
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+.home__stage {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+}
+.home__toninho {
+  position: relative;
+  z-index: 1;
+  width: var(--toninho-w);
+  margin-right: var(--space-5);
+}
+/* O traço passa na barra dos ombros do render (86,8% da altura; altura = 1,329 × largura → 17,5% da largura
+   acima da base): a barra se apoia nele e os braços ficam pendurados na frente. */
+.home__ledge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--toninho-w) * 0.175 - var(--space-2));
+  width: 100%;
+  height: var(--space-2);
+  color: var(--color-brush);
+}
+.home__text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.home__title {
+  margin: 0;
+}
+.home__lead {
+  margin: var(--space-2) 0 0;
+  max-width: var(--size-content-max);
+}
+.home__start {
+  margin-top: var(--space-6);
+  animation: amf-fade-in var(--duration-base) var(--easing-enter) both;
+}
+.home__note {
+  margin: var(--space-3) 0 0;
+  color: var(--color-text-muted);
+}
+
+/* Deitado: Toninho de um lado, título e botão do outro. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .home {
+    /* deitado, o Toninho cabe na altura (altura do render = 1,329 × largura) */
+    --toninho-w: min(var(--size-toninho-home), calc((100dvh - var(--space-7) * 2) * 0.75));
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-7);
+  }
+  .home__stage {
+    flex: 1 1 50%;
+    align-self: stretch;
+    align-items: center;
+    justify-content: center;
+  }
+  .home__toninho {
+    margin-right: 0;
+  }
+  .home__ledge {
+    top: calc(50% + var(--toninho-w) * 0.489);
+    bottom: auto;
+  }
+  .home__text {
+    flex: 1 1 50%;
+  }
+}
+
+/* ================= Câmera ================= */
+/* Câmera em tela cheia = 100% do viewport (iPhone não tem Fullscreen API).
+   .scan não é fixed de propósito: assim o botão Fechar fica acima do overlay de loading do MindAR. */
+.ar-container {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--palette-visor);
+}
+.ar-container a-scene {
+  width: 100%;
+  height: 100%;
+}
+/* Botão de VR/tela cheia do A-Frame: aparece mesmo com vr-mode-ui desativado. */
+.a-enter-vr {
+  display: none !important;
+}
+
+/* Fundo visor enquanto a câmera não aparece (carregando, erro). */
+.scan {
+  min-height: 100dvh;
+  background: var(--palette-visor);
+}
+
+/* A história aberta: fala do Toninho embaixo, até 40% da altura; a obra (centro) fica livre. */
+.story {
+  position: fixed;
+  z-index: var(--z-sheet);
+  left: max(var(--space-2), env(safe-area-inset-left));
+  right: max(var(--space-2), env(safe-area-inset-right));
+  bottom: max(var(--space-2), env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+}
+.story .amf-speech__block {
+  max-height: var(--size-sheet-max);
+}
+
+/* Recados curtos do Toninho (carregando, procurando, saiu do quadro, erro). Região live: montada uma vez. */
+.status {
+  position: fixed;
+  z-index: var(--z-status);
+  left: max(var(--space-3), env(safe-area-inset-left));
+  bottom: max(var(--space-3), env(safe-area-inset-bottom));
+  max-width: min(calc(100% - var(--space-6)), var(--size-content-max));
+}
+.status:empty {
+  display: none;
+}
+
+/* Deitado: a fala vira uma coluna à direita; a câmera continua com o centro livre. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .story {
+    /* deitado a altura é curta: Toninho a 3/4 do tamanho e título menor, para sobrar texto */
+    --toninho-scan-w: calc(var(--size-toninho-scan) * 0.75);
+    /* deixa no alto o espaço do Toninho apoiado na borda (1,1 × a largura dele) */
+    top: calc(max(var(--space-3), env(safe-area-inset-top)) + var(--toninho-scan-w) * 1.1);
+    left: auto;
+    width: var(--size-sheet-side);
+  }
+  .story .amf-speech__toninho {
+    width: var(--toninho-scan-w);
+  }
+  .story .amf-speech__title {
+    font-size: var(--font-size-title-sm);
+    line-height: var(--line-height-title-sm);
+  }
+  .story .amf-speech__block {
+    padding-top: var(--space-5);
+  }
+  .story .amf-speech__block {
+    flex: 1 1 auto;
+    max-height: none;
+  }
+  .status {
+    left: auto;
+    right: max(var(--space-3), env(safe-area-inset-right));
+    max-width: var(--size-sheet-side);
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
