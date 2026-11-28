@@ -1,85 +1,193 @@
-body {
-  margin: 0;
-  font-family: system-ui, sans-serif;
-  background: #111;
-  color: #fff;
+/*
+ * GERADO por scripts/build-tokens.mjs a partir de src/design-system/tokens.json.
+ * Não edite à mão: mude o tokens.json e rode `npm run tokens`.
+ * Design system: Museu AMF — Toninho (versão 2.0.0).
+ */
+
+:root {
+  --palette-papel: #f5f1ea;
+  --palette-nanquim: #110f0a;
+  --palette-amarelo: #f0b70d;
+  --palette-visor: #0b1a21;
+  --palette-olho: #58e4a2;
+  --palette-sombra: #e6e1d7;
+  --palette-cinza: #655f56;
+  --color-bg: var(--palette-papel);
+  --color-surface: var(--palette-sombra);
+  --color-overlay: var(--palette-visor);
+  --color-text: var(--palette-nanquim);
+  --color-text-muted: var(--palette-cinza);
+  --color-accent: var(--palette-amarelo);
+  --color-on-accent: var(--palette-nanquim);
+  --color-accent-text: var(--palette-nanquim);
+  --color-brush: var(--palette-nanquim);
+  --color-border: var(--palette-nanquim);
+  --color-divider: var(--palette-sombra);
+  --color-focus: var(--palette-nanquim);
+  --color-focus-contrast: var(--palette-papel);
+  --color-active: var(--palette-nanquim);
+  --color-disabled: var(--palette-sombra);
+  --color-error: var(--palette-nanquim);
+  --ar-text: #f5f1ea;
+  --ar-text-secondary: #e6e1d7;
+  --ar-plate: #0b1a21;
+  --ar-rule: #f0b70d;
+  --font-serif: "Fraunces Variable", "Fraunces", Georgia, serif;
+  --font-sans: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif-variation: "SOFT" 100, "WONK" 1;
+  --font-size-display: 2.25rem;
+  --line-height-display: 1.1;
+  --font-weight-display: 700;
+  --letter-spacing-display: -0.01em;
+  --font-size-title: 1.5rem;
+  --line-height-title: 1.2;
+  --font-weight-title: 700;
+  --font-size-title-sm: 1.25rem;
+  --line-height-title-sm: 1.3;
+  --font-weight-title-sm: 600;
+  --font-size-lead: 1.125rem;
+  --line-height-lead: 1.55;
+  --font-weight-lead: 400;
+  --font-size-body: 1.0625rem;
+  --line-height-body: 1.6;
+  --font-weight-body: 400;
+  --font-size-label: 1rem;
+  --line-height-label: 1.25;
+  --font-weight-label: 600;
+  --font-size-caption: 0.9375rem;
+  --line-height-caption: 1.45;
+  --font-weight-caption: 400;
+  --font-size-eyebrow: 0.8125rem;
+  --line-height-eyebrow: 1.3;
+  --font-weight-eyebrow: 600;
+  --letter-spacing-eyebrow: 0.08em;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 1rem;
+  --radius-full: 9999px;
+  --border-width-hairline: 1px;
+  --border-width-control: 2px;
+  --focus-ring-gap: 2px;
+  --focus-ring-width: 3px;
+  --size-touch: 3rem;
+  --size-icon: 1.5rem;
+  --size-sheet-max: 40dvh;
+  --size-content-max: 34rem;
+  --size-sheet-side: 40dvw;
+  --size-toninho-home: min(17rem, 68vw);
+  --size-toninho-scan: 5.5rem;
+  --shadow-raised: none;
+  --shadow-sheet: none;
+  --shadow-offset: 3px 3px 0 #110f0a;
+  --opacity-overlay: 1;
+  --ar-plate-opacity: 1;
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 320ms;
+  --duration-paint: 1600ms;
+  --duration-brush: 420ms;
+  --duration-idle: 4800ms;
+  --easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  --easing-enter: cubic-bezier(0, 0, 0.2, 1);
+  --easing-exit: cubic-bezier(0.4, 0, 1, 1);
+  --z-video: 0;
+  --z-sheet: 10;
+  --z-controls: 20;
+  --z-status: 30;
 }
 
-.home {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1rem;
-  min-height: 100dvh;
-  padding: 0 16px;
-  text-align: center;
+[data-theme="camera"] {
+  --color-bg: var(--palette-visor);
+  --color-surface: var(--palette-visor);
+  --color-text: var(--palette-papel);
+  --color-text-muted: var(--palette-sombra);
+  --color-accent-text: var(--palette-amarelo);
+  --color-border: var(--palette-sombra);
+  --color-divider: var(--palette-cinza);
+  --color-focus: var(--palette-olho);
+  --color-focus-contrast: var(--palette-visor);
+  --color-active: var(--palette-olho);
+  --color-error: var(--palette-papel);
 }
 
-button {
-  font-size: 1.1rem;
-  padding: 0.8rem 1.6rem;
-  border: 0;
-  border-radius: 8px;
-  background: #fff;
-  color: #111;
+/* Movimento: com prefers-reduced-motion as durações vão a zero. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+    --duration-paint: 0ms;
+    --duration-brush: 0ms;
+    --duration-idle: 0ms;
+  }
 }
 
-/* Câmera em tela cheia = 100% do viewport (iPhone não tem Fullscreen API).
-   .scan não é fixed de propósito: assim o botão Fechar fica acima do overlay de loading do MindAR. */
-.ar-container {
-  position: fixed;
-  inset: 0;
-  overflow: hidden;
+.text-display {
+  font-family: var(--font-serif);
+  font-size: var(--font-size-display);
+  line-height: var(--line-height-display);
+  font-weight: var(--font-weight-display);
+  letter-spacing: var(--letter-spacing-display);
+  font-variation-settings: var(--font-serif-variation);
 }
 
-.ar-container a-scene {
-  width: 100%;
-  height: 100%;
+.text-title {
+  font-family: var(--font-serif);
+  font-size: var(--font-size-title);
+  line-height: var(--line-height-title);
+  font-weight: var(--font-weight-title);
+  font-variation-settings: var(--font-serif-variation);
 }
 
-/* Botão de VR/tela cheia do A-Frame: aparece mesmo com vr-mode-ui desativado. */
-.a-enter-vr {
-  display: none !important;
+.text-title-sm {
+  font-family: var(--font-serif);
+  font-size: var(--font-size-title-sm);
+  line-height: var(--line-height-title-sm);
+  font-weight: var(--font-weight-title-sm);
+  font-variation-settings: var(--font-serif-variation);
 }
 
-.close {
-  position: fixed;
-  top: 16px;
-  right: 16px;
-  z-index: 10;
+.text-lead {
+  font-family: var(--font-sans);
+  font-size: var(--font-size-lead);
+  line-height: var(--line-height-lead);
+  font-weight: var(--font-weight-lead);
 }
 
-/* Painel da história: tamanho fixo de tela, legível independentemente do tamanho da obra. */
-.story {
-  position: fixed;
-  inset: auto 0 0;
-  z-index: 10;
-  max-height: 40dvh;
-  overflow-y: auto;
-  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
-  background: rgba(0, 0, 0, 0.8);
-  font-size: 1.05rem;
-  line-height: 1.45;
+.text-body {
+  font-family: var(--font-sans);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  font-weight: var(--font-weight-body);
 }
 
-.story h2 {
-  margin: 0;
-  font-size: 1.2rem;
+.text-label {
+  font-family: var(--font-sans);
+  font-size: var(--font-size-label);
+  line-height: var(--line-height-label);
+  font-weight: var(--font-weight-label);
 }
 
-.story .artist {
-  margin: 0 0 8px;
-  opacity: 0.75;
+.text-caption {
+  font-family: var(--font-sans);
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+  font-weight: var(--font-weight-caption);
 }
 
-.story p {
-  margin: 0;
-}
-
-.status {
-  position: fixed;
-  inset: auto 16px 32px;
-  z-index: 10;
-  text-align: center;
+.text-eyebrow {
+  font-family: var(--font-sans);
+  font-size: var(--font-size-eyebrow);
+  line-height: var(--line-height-eyebrow);
+  font-weight: var(--font-weight-eyebrow);
+  letter-spacing: var(--letter-spacing-eyebrow);
+  text-transform: uppercase;
 }

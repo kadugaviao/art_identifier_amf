@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import HomePage from './pages/HomePage';
+import ScanOverlay from './features/scan/ScanOverlay';
 import { narrator } from './features/narration/narrator';
 import { preloadAr } from './features/ar/preload';
 
@@ -27,7 +28,13 @@ export default function App() {
 
   if (!scanning) return <HomePage onOpenCamera={openCamera} />;
   return (
-    <Suspense fallback={<p className="status">Carregando…</p>}>
+    <Suspense
+      fallback={
+        <main className="scan">
+          <ScanOverlay view={{ kind: 'loading' }} playing={false} onClose={closeCamera} />
+        </main>
+      }
+    >
       <ScanPage onClose={closeCamera} />
     </Suspense>
   );

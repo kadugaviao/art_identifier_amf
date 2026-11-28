@@ -9,7 +9,7 @@ texto em realidade aumentada com a história da obra, acompanhado de narração 
 
 ## 2. Fluxo do usuário
 1. O visitante escaneia um QR code, que abre o site no navegador do celular.
-2. A página inicial tem um botão **"Abrir câmera"**.
+2. A página inicial apresenta o Toninho e tem um botão **"Começar visita"** (abre a câmera).
 3. Ao tocar, a câmera abre ocupando a tela inteira dentro do site
    (100% do viewport — não usar Fullscreen API, que o iPhone não suporta).
 4. O visitante aponta a câmera para uma obra.

@@ -51,6 +51,28 @@ docker run --rm --network host cloudflare/cloudflared tunnel --url http://localh
 No passo 5, a URL `https://....trycloudflare.com` aparece no log, dentro da caixa.
 No notebook, `localhost` já conta como HTTPS: dá para testar com a webcam.
 
+## Design system (cores, tipografia, espaços) — família do Toninho
+
+A fonte da verdade é `frontend/src/design-system/tokens.json` (paleta tirada do Toninho: papel, nanquim,
+amarelo, visor, olho, sombra, cinza). O `frontend/src/styles.css` é **gerado** a partir dele, não edite à mão:
+
+```bash
+cd frontend
+npm run tokens         # regera src/styles.css (o `npm run build` já roda antes de compilar)
+```
+
+- `src/design-system/components/`: `Toninho` (o render 3D recortado, em `src/design-system/assets/*.webp`,
+  revelado por pinceladas numa máscara SVG na entrada; para trocar o render, substitua os .webp e ajuste
+  `w`/`h` em `Toninho.tsx`), `ToninhoSpeech`
+  (a fala dele: placa sólida com borda em pincelada), `BrushButton`, `CameraButton`, `NarrationIndicator`,
+  `NarrationControl`, ícones; `src/design-system/brush/`: as seis pinceladas base em SVG.
+  CSS em `src/design-system/components.css` (só `var(--…)` dos tokens).
+- Fontes: Fraunces (variável, eixos SOFT 100 e WONK 1) nos títulos e Source Sans 3 no texto, via `@fontsource`.
+  O rótulo em RA usa `public/fonts/fraunces-700.woff` (troika-text só lê fonte estática; copiado pelo `postinstall`).
+- Prévia das telas sem câmera: `npm run dev` e abra `/preview.html?screen=home` ou
+  `/preview.html?screen=scan&view=story` (`view` = `loading`, `searching`, `story`, `lost`, `error-https`,
+  `error-obras`; também `art=0|1|2`, `long=1`, `controls=1`, `wall=dark`, `freeze=ms`). Usa `content/targets/` como fundo.
+
 ## Mudar o texto de uma obra
 
 Altere `story` no banco e regere o áudio (precisa de `ADMIN_TOKEN` configurado):

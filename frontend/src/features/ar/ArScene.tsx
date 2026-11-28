@@ -4,9 +4,18 @@ import { loadArScripts } from './loadArScripts';
 
 type Props = {
   artworks: Artwork[];
+  onReady: () => void;
   onFound: (targetIndex: number) => void;
-  onError: (message: string) => void;
+  onLost: (targetIndex: number) => void;
+  /** camera: o navegador não abriu a câmera · ar: os scripts da RA não carregaram */
+  onError: (kind: 'camera' | 'ar') => void;
 };
+
+type Handlers = Pick<Props, 'onFound' | 'onLost'>;
+
+// Rótulo em RA, com o estilo simples que o A-Frame faz bem: uma faixa plana visor, sólida,
+// título em Fraunces 700 e uma faixa fina amarela sob ele (tokens ar-*).
+const AR = { plate: '#0b1a21', text: '#f5f1ea', secondary: '#e6e1d7', rule: '#f0b70d', font: '/fonts/fraunces-700.woff' };
 
 type MindarSystem = { start(): void; stop(): void; video?: HTMLVideoElement };
 type SceneEl = HTMLElement & { systems?: Record<string, MindarSystem | undefined> };
@@ -19,22 +28,33 @@ function el(tag: string, attrs: Record<string, string>, children: HTMLElement[] 
 }
 
 // Monta a cena com DOM puro: o React só é dono do <div> container, nunca dos elementos A-Frame.
-function buildScene(artworks: Artwork[], targetsSrc: string, onFound: (i: number) => void): SceneEl {
+function buildScene(artworks: Artwork[], targetsSrc: string, on: Handlers): SceneEl {
   const targets = artworks.map((a) => {
     const target = el('a-entity', { 'mindar-image-target': `targetIndex: ${a.targetIndex}` }, [
-      // Na obra só título e artista; a história vai no painel fixo da ScanPage (legível a qualquer distância).
-      el('a-plane', { color: '#000', opacity: '0.75', width: '1', height: '0.25', position: '0 0 0.01' }),
+      // Na obra só título e artista; a história vai na fala do Toninho (legível a qualquer distância).
+      el('a-plane', { material: `shader: flat; color: ${AR.plate}`, width: '1', height: '0.3', position: '0 0 0.01' }),
       el('a-troika-text', {
-        value: `${a.title}\n${a.artist}`,
-        font: '/fonts/roboto.woff',
-        'font-size': '0.07',
+        value: a.title,
+        font: AR.font,
+        'font-size': '0.075',
         align: 'center',
         'max-width': '0.9',
-        color: '#fff',
-        position: '0 0 0.02',
+        color: AR.text,
+        position: '0 0.055 0.02',
+      }),
+      el('a-plane', { material: `shader: flat; color: ${AR.rule}`, width: '0.16', height: '0.008', position: '0 0 0.02' }),
+      el('a-troika-text', {
+        value: a.artist,
+        font: AR.font,
+        'font-size': '0.045',
+        align: 'center',
+        'max-width': '0.9',
+        color: AR.secondary,
+        position: '0 -0.065 0.02',
       }),
     ]);
-    target.addEventListener('targetFound', () => onFound(a.targetIndex));
+    target.addEventListener('targetFound', () => on.onFound(a.targetIndex));
+    target.addEventListener('targetLost', () => on.onLost(a.targetIndex));
     return target;
   });
 
@@ -52,10 +72,10 @@ function buildScene(artworks: Artwork[], targetsSrc: string, onFound: (i: number
   );
 }
 
-export default function ArScene({ artworks, onFound, onError }: Props) {
+export default function ArScene({ artworks, onReady, onFound, onLost, onError }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const callbacks = useRef({ onFound, onError });
-  callbacks.current = { onFound, onError };
+  const callbacks = useRef({ onReady, onFound, onLost, onError });
+  callbacks.current = { onReady, onFound, onLost, onError };
 
   useEffect(() => {
     let cancelled = false; // StrictMode monta duas vezes: a primeira montagem não cria cena
@@ -79,15 +99,19 @@ export default function ArScene({ artworks, onFound, onError }: Props) {
     loadArScripts()
       .then((targetsSrc) => {
         if (cancelled || !containerRef.current) return;
-        scene = buildScene(artworks, targetsSrc, (i) => callbacks.current.onFound(i));
+        scene = buildScene(artworks, targetsSrc, {
+          onFound: (i) => callbacks.current.onFound(i),
+          onLost: (i) => callbacks.current.onLost(i),
+        });
         scene.addEventListener('arReady', () => {
           ready = true;
+          callbacks.current.onReady();
           restartIfRotated(); // girou enquanto ainda iniciava
         });
-        scene.addEventListener('arError', () => callbacks.current.onError('Não foi possível abrir a câmera.'));
+        scene.addEventListener('arError', () => callbacks.current.onError('camera'));
         containerRef.current.appendChild(scene);
       })
-      .catch(() => callbacks.current.onError('Não foi possível carregar a realidade aumentada.'));
+      .catch(() => callbacks.current.onError('ar'));
 
     return () => {
       cancelled = true;
