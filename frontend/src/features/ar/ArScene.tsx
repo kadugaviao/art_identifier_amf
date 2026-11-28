@@ -14,8 +14,20 @@ type Props = {
 type Handlers = Pick<Props, 'onFound' | 'onLost'>;
 
 // Rótulo em RA, com o estilo simples que o A-Frame faz bem: uma faixa plana visor, sólida,
-// título em Fraunces 700 e uma faixa fina amarela sob ele (tokens ar-*).
-const AR = { plate: '#0b1a21', text: '#f5f1ea', secondary: '#e6e1d7', rule: '#f0b70d', font: '/fonts/fraunces-700.woff' };
+// título em Fraunces 700 e uma faixa fina amarela sob ele. As cores são os tokens ar-* do styles.css,
+// lidos ao montar a cena, para a RA seguir o tokens.json.
+function arStyle() {
+  const css = getComputedStyle(document.documentElement);
+  const token = (name: string) => css.getPropertyValue(`--ar-${name}`).trim();
+  return {
+    plate: token('plate'),
+    plateOpacity: Number(token('plate-opacity') || 1),
+    text: token('text'),
+    secondary: token('text-secondary'),
+    rule: token('rule'),
+    font: '/fonts/fraunces-700.woff',
+  };
+}
 
 type MindarSystem = { start(): void; stop(): void; video?: HTMLVideoElement };
 type SceneEl = HTMLElement & { systems?: Record<string, MindarSystem | undefined> };
@@ -29,10 +41,12 @@ function el(tag: string, attrs: Record<string, string>, children: HTMLElement[] 
 
 // Monta a cena com DOM puro: o React só é dono do <div> container, nunca dos elementos A-Frame.
 function buildScene(artworks: Artwork[], targetsSrc: string, on: Handlers): SceneEl {
+  const AR = arStyle();
+  const plateMaterial = `shader: flat; color: ${AR.plate}; opacity: ${AR.plateOpacity}; transparent: ${AR.plateOpacity < 1}`;
   const targets = artworks.map((a) => {
     const target = el('a-entity', { 'mindar-image-target': `targetIndex: ${a.targetIndex}` }, [
       // Na obra só título e artista; a história vai na fala do Toninho (legível a qualquer distância).
-      el('a-plane', { material: `shader: flat; color: ${AR.plate}`, width: '1', height: '0.3', position: '0 0 0.01' }),
+      el('a-plane', { material: plateMaterial, width: '1', height: '0.3', position: '0 0 0.01' }),
       el('a-troika-text', {
         value: a.title,
         font: AR.font,
