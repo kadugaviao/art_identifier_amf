@@ -167,8 +167,6 @@ body {
   }
   .story .amf-speech__block {
     padding-top: var(--space-5);
-  }
-  .story .amf-speech__block {
     flex: 1 1 auto;
     max-height: none;
   }

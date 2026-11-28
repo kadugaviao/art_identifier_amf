@@ -1,7 +1,8 @@
 # Protótipo: Sistema de identificação de obras do museu da Antonio Meneghetti Faculdade (AMF)
 
-> **Teste inicial.** Objetivo é provar que o fluxo funciona no celular. Sem design,
-> sem painel admin, sem otimizações de produção.
+> **Teste inicial.** Objetivo é provar que o fluxo funciona no celular. Sem painel admin
+> e sem otimizações de produção. O visual segue o design system do Toninho (ver a seção
+> "Design system" do `README.md`).
 
 ## 1. Objetivo
 Sistema web em que o visitante aponta a câmera do celular para uma obra e recebe um
