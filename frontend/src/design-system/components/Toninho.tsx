@@ -1,17 +1,44 @@
-// O Toninho 3D: o render recortado (WebP com fundo transparente), o mesmo nas duas telas, só muda o tamanho.
-// Entrada: o render é "pintado" por pinceladas largas numa máscara SVG (stroke-dashoffset em CSS), de cima para baixo.
-// Poses (movem o corpo todo, porque é uma imagem): idle respira, speaking acena, searching olha em volta, alert inclina.
+// O Toninho 3D em camadas (WebP com fundo transparente): corpo parado embaixo, cabeça (com visor vazio e
+// chapéu) por cima, e os olhos em SVG dentro da cabeça. Mesmo personagem nas duas telas, só muda o tamanho.
+// Entrada: o Toninho é "pintado" por pinceladas largas numa máscara SVG (stroke-dashoffset em CSS), de cima para baixo.
+// Poses (por enquanto movem o Toninho inteiro): idle respira, speaking acena, searching olha em volta, alert inclina.
 import { useId, type CSSProperties } from 'react';
-import frente from '../assets/toninho-frente-560.webp';
-import tresQuartos from '../assets/toninho-tres-quartos-280.webp';
+import frenteCabeca from '../assets/toninho-frente-cabeca-560.webp';
+import frenteCorpo from '../assets/toninho-frente-corpo-560.webp';
+import tresQuartosCabeca from '../assets/toninho-tres-quartos-cabeca-280.webp';
+import tresQuartosCorpo from '../assets/toninho-tres-quartos-corpo-280.webp';
 
 export type ToninhoPose = 'idle' | 'searching' | 'speaking' | 'alert';
 
-// w×h = tamanho do arquivo; a barra dos ombros (onde os braços pendem) fica a 86,8% da altura nos dois.
-const VIEWS = {
-  frente: { src: frente, w: 560, h: 744 },
-  'tres-quartos': { src: tresQuartos, w: 280, h: 354 },
-} as const;
+type Eye = { cx: number; cy: number; w: number; h: number; rot: number };
+
+// Coordenadas no tamanho dos renders de origem (telas/toninho-camadas/olhos.json); os WebP são menores
+// e só preenchem a mesma caixa. pivot = topo do pescoço, onde a cabeça gira. rot em graus, horário.
+// A barra dos ombros (onde os braços pendem) fica a 86,8% da altura nas duas vistas.
+const VIEWS: Record<'frente' | 'tres-quartos', { head: string; body: string; w: number; h: number; pivot: [number, number]; eyes: Eye[] }> = {
+  frente: {
+    head: frenteCabeca,
+    body: frenteCorpo,
+    w: 575,
+    h: 764,
+    pivot: [273.5, 522],
+    eyes: [
+      { cx: 170.3, cy: 298.1, w: 51, h: 80, rot: 2.7 },
+      { cx: 345.7, cy: 292.1, w: 51, h: 80, rot: 1.2 },
+    ],
+  },
+  'tres-quartos': {
+    head: tresQuartosCabeca,
+    body: tresQuartosCorpo,
+    w: 607,
+    h: 768,
+    pivot: [349.5, 525],
+    eyes: [
+      { cx: 161.7, cy: 292.7, w: 41.8, h: 83.5, rot: 20.4 },
+      { cx: 316.8, cy: 286.4, w: 43.9, h: 85.1, rot: 20.7 },
+    ],
+  },
+};
 
 type Props = {
   pose?: ToninhoPose;
@@ -28,7 +55,7 @@ const ROWS = 6;
 
 export function Toninho({ pose = 'idle', view = 'frente', flip = false, paint = false, className }: Props) {
   const id = `t${useId().replace(/:/g, '')}`;
-  const { src, w, h } = VIEWS[view];
+  const { head, body, w, h, pivot, eyes } = VIEWS[view];
   const classes = ['toninho', `toninho--${pose}`, paint && 'toninho--paint', className].filter(Boolean).join(' ');
 
   // Seis pinceladas largas, alternando o sentido, levemente tortas: cada uma revela uma faixa do render.
@@ -61,8 +88,25 @@ export function Toninho({ pose = 'idle', view = 'frente', flip = false, paint = 
         </mask>
       )}
       <g transform={flip ? `translate(${w} 0) scale(-1 1)` : undefined}>
-        <g className="toninho__figure">
-          <image href={src} width={w} height={h} mask={paint ? `url(#${id})` : undefined} />
+        <g className="toninho__figure" mask={paint ? `url(#${id})` : undefined}>
+          <image className="toninho__body" href={body} width={w} height={h} />
+          <g className="toninho__head" style={{ transformOrigin: `${pivot[0]}px ${pivot[1]}px` }}>
+            <image href={head} width={w} height={h} />
+            <g className="toninho__eyes">
+              {eyes.map((e) => (
+                <rect
+                  key={e.cx}
+                  className="toninho__eye"
+                  x={e.cx - e.w / 2}
+                  y={e.cy - e.h / 2}
+                  width={e.w}
+                  height={e.h}
+                  rx={e.w / 2}
+                  transform={`rotate(${e.rot} ${e.cx} ${e.cy})`}
+                />
+              ))}
+            </g>
+          </g>
         </g>
       </g>
     </svg>

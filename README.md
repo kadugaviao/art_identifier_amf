@@ -61,9 +61,11 @@ cd frontend
 npm run tokens         # regera src/styles.css (o `npm run build` já roda antes de compilar)
 ```
 
-- `src/design-system/components/`: `Toninho` (o render 3D recortado, em `src/design-system/assets/*.webp`,
-  revelado por pinceladas numa máscara SVG na entrada; para trocar o render, substitua os .webp e ajuste
-  `w`/`h` em `Toninho.tsx`), `ToninhoSpeech`
+- `src/design-system/components/`: `Toninho` (o render 3D em camadas, em `src/design-system/assets/*.webp`:
+  corpo parado e cabeça com visor vazio e chapéu, que gira no pescoço; os olhos são SVG na cor
+  `--palette-olho`. Tudo é revelado por pinceladas numa máscara SVG na entrada. Para trocar o render,
+  substitua os .webp e ajuste em `Toninho.tsx` o tamanho, o ponto de giro e os olhos, que vêm do `olhos.json`
+  das camadas), `ToninhoSpeech`
   (a fala dele: placa sólida com borda em pincelada), `BrushButton`, `CameraButton`, `NarrationIndicator`,
   `NarrationControl`, ícones; `src/design-system/brush/`: as seis pinceladas base em SVG.
   CSS em `src/design-system/components.css` (só `var(--…)` dos tokens).
