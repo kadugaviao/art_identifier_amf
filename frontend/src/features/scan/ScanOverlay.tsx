@@ -1,15 +1,17 @@
 // Tudo o que fica por cima da câmera. Só apresentação: a ScanPage decide o estado.
 // Mantém as classes .close, .story e .status.
+import { useEffect, useRef } from 'react';
 import {
   CameraButton,
   IconAlert,
+  IconInfo,
   NarrationControl,
   NarrationIndicator,
   Seco,
   ToninhoSpeech,
   Traco,
-  type NarrationState,
 } from '../../design-system/components';
+import type { NarrationStatus } from '../narration/narrator';
 
 export type StoryArtwork = { id: number; title: string; artist: string; story: string };
 
@@ -22,11 +24,13 @@ export type ScanView =
 
 type Props = {
   view: ScanView;
-  /** A narração está tocando agora. */
-  playing: boolean;
+  /** Estado da narração da obra atual; idle = sem narração (o controle some). */
+  narration: NarrationStatus;
+  /** Pausa, retoma, toca a bloqueada ou recomeça a que acabou. */
+  onToggleNarration?: () => void;
+  /** Reabre a história com a obra fora do quadro. */
+  onReadStory?: () => void;
   onClose: () => void;
-  /** FUNCIONALIDADE NOVA (variação): um só botão que pausa, retoma e, no fim, "Ouvir de novo". */
-  controls?: { state: NarrationState; onToggle: () => void };
 };
 
 function paragraphs(text: string) {
@@ -34,7 +38,7 @@ function paragraphs(text: string) {
 }
 
 /** Recado curto do Toninho dentro da região live (.status). */
-function Note({ view, playing }: { view: ScanView; playing: boolean }) {
+function Note({ view }: { view: ScanView }) {
   switch (view.kind) {
     case 'loading':
       return (
@@ -44,19 +48,6 @@ function Note({ view, playing }: { view: ScanView; playing: boolean }) {
       );
     case 'searching':
       return (
-        <ToninhoSpeech size="compact" pose="searching">
-          <p className="amf-msg text-caption">Aponte a câmera para uma obra.</p>
-        </ToninhoSpeech>
-      );
-    case 'lost':
-      // A obra saiu do quadro: o texto some, a narração continua.
-      return playing ? (
-        <ToninhoSpeech size="compact" pose="speaking">
-          <NarrationIndicator>
-            Ainda contando sobre <strong>{view.artwork.title}</strong>
-          </NarrationIndicator>
-        </ToninhoSpeech>
-      ) : (
         <ToninhoSpeech size="compact" pose="searching">
           <p className="amf-msg text-caption">Aponte a câmera para uma obra.</p>
         </ToninhoSpeech>
@@ -78,23 +69,37 @@ function Note({ view, playing }: { view: ScanView; playing: boolean }) {
           </p>
         </ToninhoSpeech>
       );
+    // A história e a obra fora do quadro têm painel próprio (com botões); aqui só o anúncio para leitor de tela.
     case 'story':
-      // A história tem seu próprio painel; aqui só o anúncio para leitor de tela.
       return (
         <span className="sr-only">
           Obra reconhecida: {view.artwork.title}, de {view.artwork.artist}.
         </span>
       );
+    case 'lost':
+      return <span className="sr-only">A obra saiu do quadro. A história continua disponível.</span>;
   }
 }
 
-export default function ScanOverlay({ view, playing, onClose, controls }: Props) {
+export default function ScanOverlay({ view, narration, onToggleNarration, onReadStory, onClose }: Props) {
+  const playing = narration === 'playing';
+  const control = narration !== 'idle' && <NarrationControl state={narration} onToggle={onToggleNarration} />;
+
+  // Depois de "Ler a história" o botão some: o foco vai para o texto, e não se perde.
+  const focusStory = useRef(false);
+  const storyBody = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (view.kind !== 'story' || !focusStory.current) return;
+    focusStory.current = false;
+    storyBody.current?.focus();
+  }, [view]);
+
   return (
     <>
       <CameraButton className="close" onClick={onClose} />
 
       <div className="status" role="status" aria-live="polite" aria-atomic="true">
-        <Note view={view} playing={playing} />
+        <Note view={view} />
       </div>
 
       {view.kind === 'story' && (
@@ -112,21 +117,57 @@ export default function ScanOverlay({ view, playing, onClose, controls }: Props)
           </h2>
           <Traco className="amf-speech__underline" />
           <p className="amf-speech__artist text-caption">{view.artwork.artist}</p>
-          {controls ? (
+          {control && (
             <div className="amf-speech__meta">
-              <NarrationControl state={controls.state} onToggle={controls.onToggle} />
+              {control}
+              {/* só as barras ao lado do botão (o texto quebraria a linha e roubaria altura da história) */}
+              {playing && (
+                <NarrationIndicator>
+                  <span className="sr-only">O Toninho está contando a história</span>
+                </NarrationIndicator>
+              )}
             </div>
-          ) : (
-            playing && (
-              <div className="amf-speech__meta">
-                <NarrationIndicator>O Toninho está contando a história</NarrationIndicator>
-              </div>
-            )
           )}
-          <div className="amf-speech__body text-body" tabIndex={0} aria-label="História da obra">
+          <div ref={storyBody} className="amf-speech__body text-body" tabIndex={0} aria-label="História da obra">
             {paragraphs(view.artwork.story).map((p) => (
               <p key={p}>{p}</p>
             ))}
+          </div>
+        </ToninhoSpeech>
+      )}
+
+      {view.kind === 'lost' && (
+        // A obra saiu do quadro: o texto longo recolhe, mas título, artista e a narração continuam à mão.
+        <ToninhoSpeech
+          key={view.artwork.id}
+          as="section"
+          size="compact"
+          className="lost"
+          pose={playing ? 'speaking' : 'idle'}
+          aria-labelledby="lost-title"
+        >
+          {playing ? (
+            <NarrationIndicator>Ainda contando sobre</NarrationIndicator>
+          ) : (
+            <p className="amf-speech__eyebrow text-eyebrow">Obra fora do quadro</p>
+          )}
+          <h2 id="lost-title" className="amf-speech__title text-title-sm">
+            {view.artwork.title}
+          </h2>
+          <p className="amf-speech__artist text-caption">{view.artwork.artist}</p>
+          <div className="amf-speech__meta">
+            {control}
+            <button
+              type="button"
+              className="amf-narr amf-narr--sheet text-label"
+              onClick={() => {
+                focusStory.current = true;
+                onReadStory?.();
+              }}
+            >
+              <IconInfo />
+              <span>Ler a história</span>
+            </button>
           </div>
         </ToninhoSpeech>
       )}

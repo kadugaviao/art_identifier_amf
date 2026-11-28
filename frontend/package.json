@@ -8,7 +8,8 @@
     "dev": "vite",
     "build": "npm run tokens && tsc --noEmit && vite build",
     "tokens": "node scripts/build-tokens.mjs",
-    "compile-targets": "node scripts/compile-targets.mjs"
+    "compile-targets": "node scripts/compile-targets.mjs",
+    "e2e": "node scripts/e2e-camera.mjs"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "5.3.0",
