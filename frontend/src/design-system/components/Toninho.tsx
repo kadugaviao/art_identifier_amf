@@ -96,6 +96,13 @@ export function Toninho({ pose = 'idle', view = 'frente', flip = false, paint = 
   // A máscara só existe durante a entrada; depois sai, para nada além de transform ser animado.
   const [painting, setPainting] = useState(() => paint && !reducedMotion());
   useBlink(ref, pose !== 'alert');
+  // Rede de segurança: se o navegador não animar a máscara nem avisar o fim (Safari), tira a máscara assim mesmo.
+  useEffect(() => {
+    if (!painting || !ref.current) return;
+    const ms = parseFloat(getComputedStyle(ref.current).getPropertyValue('--duration-paint')) || 1600;
+    const timer = window.setTimeout(() => setPainting(false), ms + 400);
+    return () => clearTimeout(timer);
+  }, [painting]);
 
   const classes = ['toninho', `toninho--${pose}`, flip && 'toninho--flip', painting && 'toninho--paint', className]
     .filter(Boolean)
