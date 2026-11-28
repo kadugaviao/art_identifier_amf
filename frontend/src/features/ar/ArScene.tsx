@@ -132,7 +132,9 @@ export default function ArScene({ artworks, onReady, onFound, onLost, onError }:
       return () => window.removeEventListener('resize', restartIfRotated);
     }
 
-    Promise.all([loadArScripts(), titleSizes(artworks.map((a) => a.title))])
+    // Se só a fonte falhar, o título usa um tamanho menor fixo em vez de derrubar a RA.
+    const sizes = titleSizes(artworks.map((a) => a.title)).catch(() => artworks.map(() => TITLE_MAX * 0.7));
+    Promise.all([loadArScripts(), sizes])
       .then(([targetsSrc, titleSize]) => {
         if (cancelled || !containerRef.current) return;
         registerFitLabel();
