@@ -95,9 +95,13 @@
   --duration-paint: 1600ms;
   --duration-brush: 420ms;
   --duration-idle: 4800ms;
+  --duration-blink: 180ms;
+  --duration-search: 3200ms;
+  --duration-nod: 1400ms;
   --easing-standard: cubic-bezier(0.2, 0, 0, 1);
   --easing-enter: cubic-bezier(0, 0, 0.2, 1);
   --easing-exit: cubic-bezier(0.4, 0, 1, 1);
+  --easing-loop: cubic-bezier(0.37, 0, 0.63, 1);
   --z-video: 0;
   --z-sheet: 10;
   --z-controls: 20;
@@ -127,6 +131,9 @@
     --duration-paint: 0ms;
     --duration-brush: 0ms;
     --duration-idle: 0ms;
+    --duration-blink: 0ms;
+    --duration-search: 0ms;
+    --duration-nod: 0ms;
   }
 }
 
