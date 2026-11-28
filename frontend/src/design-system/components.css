@@ -110,12 +110,16 @@
   cursor: progress;
 }
 
-/* ---------- Toninho (render 3D recortado) ---------- */
+/* ---------- Toninho (render 3D em camadas: corpo, cabeça e olhos em SVG) ---------- */
 .toninho {
   display: block;
   width: 100%;
   height: auto;
   overflow: visible;
+}
+/* Olhos chapados, sem brilho: a cor vem do token, como o anel de foco da câmera. */
+.toninho__eye {
+  fill: var(--palette-olho);
 }
 
 /* Entrada: as pinceladas da máscara são "puxadas" (stroke-dashoffset), de cima para baixo. */
