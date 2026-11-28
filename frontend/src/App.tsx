@@ -33,7 +33,7 @@ export default function App() {
     <Suspense
       fallback={
         <main className="scan">
-          <ScanOverlay view={{ kind: 'loading' }} playing={false} onClose={closeCamera} />
+          <ScanOverlay view={{ kind: 'loading' }} narration="idle" onClose={closeCamera} />
         </main>
       }
     >

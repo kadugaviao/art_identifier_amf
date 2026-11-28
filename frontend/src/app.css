@@ -136,8 +136,10 @@ body {
   max-height: var(--size-sheet-max);
 }
 
-/* Recados curtos do Toninho (carregando, procurando, saiu do quadro, erro). Região live: montada uma vez. */
-.status {
+/* Recados curtos do Toninho (carregando, procurando, erro). Região live: montada uma vez.
+   A obra fora do quadro (.lost) tem botões, então fica fora da região live, no mesmo lugar. */
+.status,
+.lost {
   position: fixed;
   z-index: var(--z-status);
   left: max(var(--space-3), env(safe-area-inset-left));
@@ -170,7 +172,8 @@ body {
     flex: 1 1 auto;
     max-height: none;
   }
-  .status {
+  .status,
+  .lost {
     left: auto;
     right: max(var(--space-3), env(safe-area-inset-right));
     max-width: var(--size-sheet-side);

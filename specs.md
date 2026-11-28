@@ -20,9 +20,20 @@ texto em realidade aumentada com a história da obra, acompanhado de narração 
    o tamanho da obra e fica ilegível em obras pequenas ou distantes).
 
 Regras mínimas:
-- Se a obra sair do quadro, o texto some mas a narração continua; ao reencontrar a
-  mesma obra, a narração não reinicia.
-- Se outra obra for reconhecida, troca o texto e a narração.
+- Se a obra sair do quadro, o texto longo recolhe mas a narração continua; título, artista,
+  o controle da narração e o botão **"Ler a história"** (reabre o texto) continuam na tela,
+  mesmo depois que a narração acaba. Ao reencontrar a mesma obra, a narração não reinicia.
+- Se outra obra for reconhecida, troca o texto e a narração (obra sem áudio para a anterior).
+- Botão da narração sempre visível enquanto houver narração (WCAG 1.4.2): pausar, retomar,
+  "Ouvir de novo" no fim e "Ouvir narração" quando o navegador não deixou tocar sozinha
+  (no iPhone, um toque nele toca).
+- O rótulo em RA nunca sai da tela nem fica embaixo da fala: se a obra estiver maior que a
+  tela, ele encolhe e se desloca para a área livre (`features/ar/fitLabel.ts`). O título
+  cabe numa linha (o tamanho é medido na fonte do troika).
+- Erros, cada um com o que aconteceu + o que fazer: sem https, obras não carregaram, RA não
+  carregou e câmera (acesso negado, ocupada por outro app, nenhuma câmera, navegador sem
+  suporte, ou outro motivo). O motivo da câmera só é descoberto depois da falha
+  (`features/ar/cameraError.ts`), para o caminho feliz não ficar mais lento.
 - Botão HTML **"Fechar câmera"** (desliga a câmera e para o áudio), clicável a qualquer
   momento, inclusive durante o carregamento.
 - Funciona com o celular em pé ou deitado: ao girar, o MindAR é reiniciado com a câmera
@@ -168,9 +179,11 @@ frontend/src/
 │   │   └── artworks.ts          # tipo Artwork + fetch de /api/artworks
 │   ├── ar/                      # ÚNICO lugar que conhece MindAR/A-Frame
 │   │   ├── loadArScripts.ts     # injeta aframe → mindar → troika em sequência (uma vez)
-│   │   └── ArScene.tsx          # monta/desmonta a <a-scene>, painel de texto, emite found/lost
+│   │   ├── ArScene.tsx          # monta/desmonta a <a-scene>, rótulo em RA, emite found/lost/erro
+│   │   ├── fitLabel.ts          # mantém o rótulo em RA inteiro na área livre da tela
+│   │   └── cameraError.ts       # descobre por que a câmera não abriu (depois da falha)
 │   └── narration/
-│       └── narrator.ts          # elemento <audio> único, unlock iOS, play/stop
+│       └── narrator.ts          # elemento <audio> único, unlock iOS, play/toggle/stop e estado
 └── styles.css
 frontend/public/
 ├── ar/                          # aframe, mindar, troika (copiados do npm), targets.mind
@@ -233,6 +246,12 @@ art_identifier_amf/
   no celular (iPhone/Safari e Android/Chrome).
 - As 3 obras são reconhecidas, o texto aparece com acentos corretos e a narração
   toca sem toque adicional, inclusive no iPhone.
+
+### Teste automatizado com câmera falsa
+- `npm run e2e` (com o back e o `npm run dev` rodando): o Chrome instalado abre o app com um
+  vídeo da obra no lugar da câmera e confere RA em pé e deitado, narração bloqueada como no
+  iPhone, pausar/retomar, obra fora do quadro, "Ler a história", troca de obra e os erros de
+  câmera. Não substitui o celular de verdade.
 
 ### Como testar sem iPhone próprio
 - Desenvolvimento: Chrome no notebook com webcam, apontando para a obra no celular.

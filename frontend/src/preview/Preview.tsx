@@ -1,11 +1,15 @@
 // Prévia das duas telas sem câmera: uma foto faz o papel do vídeo e o rótulo em RA é simulado em HTML.
 // /preview.html?screen=home
-// /preview.html?screen=scan&view=loading|searching|story|lost|error-https|error-obras
-//   &art=0|1|2  &long=1 (história longa)  &controls=1 (variação com controles de áudio)
-//   &playing=0  &scroll=px  &wall=light|dark
+// /preview.html?screen=scan&view=loading|searching|story|lost|error-<tipo>
+//   erros: error-https, error-obras, error-camera-denied, error-camera-busy, error-camera-missing,
+//          error-camera-unsupported, error-camera, error-ar
+//   &art=0|1|2  &long=1 (história longa)  &narr=playing|paused|ended|blocked|loading|idle
+//   &scroll=px  &wall=light|dark
 // &freeze=ms congela todas as animações nesse instante (para os quadros da animação).
 import { useEffect, useLayoutEffect, useState } from 'react';
 import HomePage from '../pages/HomePage';
+import type { NarrationStatus } from '../features/narration/narrator';
+import { ERRORS, type ErrorKind } from '../features/scan/errors';
 import ScanOverlay, { type ScanView, type StoryArtwork } from '../features/scan/ScanOverlay';
 
 // Mesmos textos do seed do banco (backend/src/main/resources/db/migration/V2__seed_artworks.sql).
@@ -42,10 +46,6 @@ const LONG_FILLER = [
   '[Último parágrafo de exemplo.]',
 ];
 
-const ERRORS = {
-  'error-https': { title: 'A câmera não abriu.', detail: 'Escaneie o QR code de novo para abrir o link certo.' },
-  'error-obras': { title: 'Não consegui carregar as obras.', detail: 'Confira a internet, feche a câmera e tente de novo.' },
-} as const;
 
 const q = new URLSearchParams(location.search);
 
@@ -82,23 +82,19 @@ function ScanPreview() {
   const long = q.get('long') === '1';
   const artwork: StoryArtwork = long ? { ...art, story: [art.story, ...LONG_FILLER].join('\n\n') } : art;
   const kind = q.get('view') ?? 'story';
+  const errorKind = (kind === 'error-obras' ? 'artworks' : kind.replace(/^error-/, '')) as ErrorKind;
+  const [reading, setReading] = useState(false);
   const view: ScanView =
     kind === 'loading' || kind === 'searching'
       ? { kind }
-      : kind === 'lost'
+      : kind === 'lost' && !reading
         ? { kind: 'lost', artwork }
-        : kind in ERRORS
-          ? { kind: 'error', ...ERRORS[kind as keyof typeof ERRORS] }
+        : kind.startsWith('error-') && errorKind in ERRORS
+          ? { kind: 'error', ...ERRORS[errorKind] }
           : { kind: 'story', artwork };
-  const [paused, setPaused] = useState(false);
-  const controls =
-    q.get('controls') === '1'
-      ? {
-          state: paused ? ('paused' as const) : ('playing' as const),
-          onToggle: () => setPaused((p) => !p),
-        }
-      : undefined;
-  const playing = q.get('playing') !== '0' && !paused;
+  // O botão da narração alterna como no app: tocando ↔ pausada; bloqueada/acabou → tocando.
+  const [narration, setNarration] = useState((q.get('narr') ?? 'playing') as NarrationStatus);
+  const toggle = () => setNarration((n) => (n === 'playing' ? 'paused' : 'playing'));
 
   useLayoutEffect(() => {
     const scroll = Number(q.get('scroll') ?? 0);
@@ -116,7 +112,13 @@ function ScanPreview() {
           </div>
         </div>
       )}
-      <ScanOverlay view={view} playing={playing} onClose={() => {}} controls={controls} />
+      <ScanOverlay
+        view={view}
+        narration={narration}
+        onToggleNarration={toggle}
+        onReadStory={() => setReading(true)}
+        onClose={() => {}}
+      />
     </main>
   );
 }

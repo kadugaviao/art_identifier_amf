@@ -76,7 +76,11 @@ npm run tokens         # regera src/styles.css (o `npm run build` já roda antes
   O rótulo em RA usa `public/fonts/fraunces-700.woff` (troika-text só lê fonte estática; copiado pelo `postinstall`).
 - Prévia das telas sem câmera: `npm run dev` e abra `/preview.html?screen=home` ou
   `/preview.html?screen=scan&view=story` (`view` = `loading`, `searching`, `story`, `lost`, `error-https`,
-  `error-obras`; também `art=0|1|2`, `long=1`, `controls=1`, `wall=dark`, `freeze=ms`). Usa `content/targets/` como fundo.
+  `error-obras`, `error-camera-denied`, `error-camera-busy`, `error-camera-missing`, `error-camera-unsupported`,
+  `error-camera`, `error-ar`; também `art=0|1|2`, `long=1`, `narr=playing|paused|ended|blocked|loading|idle`,
+  `wall=dark`, `freeze=ms`). Usa `content/targets/` como fundo.
+- Teste do app real com câmera falsa: com o back e o `npm run dev` rodando, `npm run e2e` (Chrome instalado;
+  prints em `frontend/e2e-out/`).
 
 ## Mudar o texto de uma obra
 
