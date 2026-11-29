@@ -64,9 +64,11 @@ npm run tokens         # regera src/styles.css (o `npm run build` já roda antes
 - `src/design-system/components/`: `Toninho` (o render 3D em camadas, em `src/design-system/assets/*.webp`:
   corpo parado e cabeça com visor vazio e chapéu, que gira no pescoço; os olhos são formas CSS na cor
   `--palette-olho`. As camadas são HTML, e não SVG, para o Safari animar na GPU mesmo com o MindAR ocupando
-  a thread principal. Poses: respira e pisca parado, varre o visor procurando, acena olhando para a fala,
-  inclina no erro; o movimento fica em `components.css`, com os tempos `duration-blink`, `duration-search`,
-  `duration-nod` e `easing-loop`. Tudo é revelado por pinceladas numa máscara SVG na entrada. Para trocar o render,
+  a thread principal. Poses: respira, pisca e às vezes olha de lado parado; procura com o olhar aos pulos
+  (sacadas) e a cabeça atrás; acena olhando para a fala com olhos contentes; inclina no erro com olhos
+  preocupados. As expressões vêm de deslocar o olho dentro de uma janela que o recorta (só transform). O
+  movimento fica em `components.css`, com os tempos `duration-blink`, `duration-search`, `duration-nod`,
+  `easing-loop` e `easing-settle`. Tudo é revelado por pinceladas numa máscara SVG na entrada. Para trocar o render,
   substitua os .webp e ajuste em `Toninho.tsx` o tamanho, o ponto de giro e os olhos, que vêm do `olhos.json`
   das camadas), `ToninhoSpeech`
   (a fala dele: placa sólida com borda em pincelada), `BrushButton`, `CameraButton`, `NarrationIndicator`,

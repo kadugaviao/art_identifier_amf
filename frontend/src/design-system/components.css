@@ -137,9 +137,13 @@
 .toninho--flip .toninho__figure {
   transform: scaleX(-1);
 }
-/* Olhos chapados, sem brilho, na cor do token (a mesma do anel de foco da câmera). */
+/* Olhos: um "LED" chapado (sem brilho, na cor do token) dentro de uma janela que o recorta. Deslocar o LED
+   na janela muda a expressão só com transform: cortado embaixo (∩) é contente, em cima (∪) é preocupado. */
 .toninho__eye-box {
   position: absolute;
+  overflow: hidden;
+  /* cantos um pouco mais fechados que o do olho: parado não corta nada; deslocado, o lado cortado fica macio */
+  border-radius: 40% / 30%;
   transition: scale var(--duration-slow) var(--easing-standard);
 }
 .toninho__eye {
@@ -148,7 +152,9 @@
   height: 100%;
   border-radius: 9999px;
   background: var(--palette-olho);
-  transition: transform calc(var(--duration-blink) / 2) var(--easing-loop);
+  transition:
+    transform calc(var(--duration-blink) / 2) var(--easing-loop),
+    translate var(--duration-slow) var(--easing-standard);
 }
 .toninho--blink .toninho__eye {
   transform: scaleY(0.1);
@@ -188,9 +194,29 @@
   animation: var(--eye-loop, none);
 }
 
-/* Parado: a cabeça sobe e desce ~1 px. Pisca (JS só alterna a classe). */
+/* Parado: a cabeça sobe e desce ~1 px; de vez em quando o olhar pula para um lado e volta. Pisca (JS só
+   alterna a classe). Olhos reais não deslizam: pulam rápido e param (sacadas), daí o easing-settle. */
 .toninho--idle {
   --head-loop: toninho-breathe var(--duration-idle) var(--easing-loop) infinite alternate;
+  --eyes-loop: toninho-glance calc(var(--duration-idle) * 2) var(--easing-settle) infinite;
+}
+@keyframes toninho-glance {
+  0%,
+  30%,
+  49%,
+  70%,
+  87%,
+  100% {
+    transform: none;
+  }
+  33%,
+  46% {
+    transform: translate(-3%, -1%);
+  }
+  73%,
+  84% {
+    transform: translate(3%, 0.6%);
+  }
 }
 @keyframes toninho-breathe {
   to {
@@ -198,36 +224,58 @@
   }
 }
 
-/* Procurando: os olhos varrem o visor com pausa em cada lado; a cabeça vem logo atrás, girando ±5°. */
+/* Procurando: o olhar pula para um lado, ajusta, pula para o outro (sacadas com pausa); a cabeça vem
+   atrás só nos pulos grandes. Nos extremos os olhos se aproximam e a cabeça estreita um pouco: lê como
+   o rosto virando, coisa que girar uma imagem plana não faz. */
 .toninho--searching {
-  --eyes-loop: toninho-look-eyes var(--duration-search) var(--easing-loop) infinite alternate;
-  --head-loop: toninho-look-head var(--duration-search) var(--easing-loop) calc(var(--duration-search) * 0.08)
-    infinite alternate backwards;
+  --eyes-loop: toninho-scan-eyes calc(var(--duration-search) * 2) var(--easing-settle) infinite;
+  --head-loop: toninho-scan-head calc(var(--duration-search) * 2) var(--easing-loop)
+    calc(var(--duration-search) * 0.1) infinite backwards;
 }
-@keyframes toninho-look-eyes {
+@keyframes toninho-scan-eyes {
   0%,
-  18% {
-    transform: translateX(-6%);
-  }
-  82%,
   100% {
-    transform: translateX(6%);
+    transform: none;
+  }
+  5%,
+  28% {
+    transform: translateX(-6%) scaleX(0.94);
+  }
+  33%,
+  42% {
+    transform: translateX(-2%);
+  }
+  48%,
+  72% {
+    transform: translateX(6%) scaleX(0.94);
+  }
+  77%,
+  88% {
+    transform: translateX(2%);
   }
 }
-@keyframes toninho-look-head {
+@keyframes toninho-scan-head {
   0%,
-  18% {
-    transform: translateX(-0.6%) rotate(-5deg);
-  }
-  82%,
   100% {
-    transform: translateX(0.6%) rotate(5deg);
+    transform: none;
+  }
+  8%,
+  30% {
+    transform: translateX(-0.6%) rotate(-5deg) scaleX(0.97);
+  }
+  50%,
+  74% {
+    transform: translateX(0.6%) rotate(5deg) scaleX(0.97);
   }
 }
 
-/* Falando: olha para a fala (para baixo e para a frente) e acena de leve; os olhos se encolhem no ritmo. */
+/* Falando: olha para a fala (para baixo e para a frente), olhos contentes (∩), acena de leve e os olhos
+   se apertam um pouco no ritmo. */
 .toninho--speaking .toninho__head {
   rotate: -3deg;
+}
+.toninho--speaking .toninho__eye {
+  translate: 0 20%;
 }
 .toninho--speaking .toninho__eyes {
   translate: -3% 1.3%;
@@ -246,13 +294,16 @@
 }
 @keyframes toninho-squint {
   to {
-    scale: 1 0.86;
+    scale: 1 0.92;
   }
 }
 
-/* Erro: cabeça inclinada, olhos menores, parado. */
+/* Erro: cabeça inclinada, olhos menores e preocupados (∪), parado. */
 .toninho--alert .toninho__head {
   rotate: 8deg;
+}
+.toninho--alert .toninho__eye {
+  translate: 0 -18%;
 }
 .toninho--alert .toninho__eye-box {
   scale: 0.78;
