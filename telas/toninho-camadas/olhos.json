@@ -1,0 +1,81 @@
+{
+  "nota": "Toninho em camadas, a partir dos renders (fundo transparente, olhos apagados do visor). Arquivos: <vista>-visor-vazio.png (inteiro), <vista>-cabeca.png e <vista>-corpo.png (mesmo tamanho, para empilhar). Olhos: desenhe em SVG com --palette-olho, sem brilho, dentro do grupo da cabeça. Coordenadas em px dos PNGs: centro, largura, altura e rotação em graus a partir da vertical (positivo = horário). apoio_y = altura da barra dos ombros (onde os braços pendem), em fração da altura. Olhar para baixo: desça os olhos ~12% da altura do olho e incline a cabeça 3–4°; não há render de cabeça baixa.",
+  "vistas": {
+    "frente": {
+      "arquivo": "frente-visor-vazio.png",
+      "largura": 575,
+      "altura": 764,
+      "apoio_y": 0.868,
+      "olhos": [
+        {
+          "cx": 170.3,
+          "cy": 298.1,
+          "largura": 51.0,
+          "altura": 80.0,
+          "rotacao": 2.7
+        },
+        {
+          "cx": 345.7,
+          "cy": 292.1,
+          "largura": 51.0,
+          "altura": 80.0,
+          "rotacao": 1.2
+        }
+      ],
+      "pescoco": {
+        "y_topo": 522,
+        "y_base": 561,
+        "x0": 234,
+        "x1": 313
+      },
+      "camadas": {
+        "cabeca": "frente-cabeca.png",
+        "corpo": "frente-corpo.png",
+        "corte_y": 530,
+        "giro_cabeca": {
+          "x": 273.5,
+          "y": 522
+        },
+        "nota": "Mesmo tamanho de tela: empilhe corpo embaixo e cabeça em cima. A cabeça (com chapéu e olhos) gira em torno de giro_cabeca."
+      }
+    },
+    "tres-quartos": {
+      "arquivo": "tres-quartos-visor-vazio.png",
+      "largura": 607,
+      "altura": 768,
+      "apoio_y": 0.867,
+      "olhos": [
+        {
+          "cx": 161.7,
+          "cy": 292.7,
+          "largura": 41.8,
+          "altura": 83.5,
+          "rotacao": 20.4
+        },
+        {
+          "cx": 316.8,
+          "cy": 286.4,
+          "largura": 43.9,
+          "altura": 85.1,
+          "rotacao": 20.7
+        }
+      ],
+      "pescoco": {
+        "y_topo": 525,
+        "y_base": 565,
+        "x0": 309,
+        "x1": 390
+      },
+      "camadas": {
+        "cabeca": "tres-quartos-cabeca.png",
+        "corpo": "tres-quartos-corpo.png",
+        "corte_y": 533,
+        "giro_cabeca": {
+          "x": 349.5,
+          "y": 525
+        },
+        "nota": "Mesmo tamanho de tela: empilhe corpo embaixo e cabeça em cima. A cabeça (com chapéu e olhos) gira em torno de giro_cabeca."
+      }
+    }
+  }
+}
