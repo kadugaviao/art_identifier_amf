@@ -84,6 +84,8 @@ npm run tokens         # regera src/styles.css (o `npm run build` já roda antes
   `wall=dark`, `freeze=ms`). Usa `content/targets/` como fundo.
 - Teste do app real com câmera falsa: com o back e o `npm run dev` rodando, `npm run e2e` (Chrome instalado;
   prints em `frontend/e2e-out/`).
+- Lint e testes do front: `npm run lint` e `npm test`. A CI (`.github/workflows/ci.yml`) roda os dois, o build
+  e os testes do back em todo pull request e push na `main`.
 
 ## Mudar o texto de uma obra
 
