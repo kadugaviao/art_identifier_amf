@@ -1,0 +1,72 @@
+/* Só a prévia. A "cena" imita o que a câmera vê (parede + obra); não faz parte da interface. */
+.pv-scene {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-video);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+/* Paredes simuladas: clara = pior caso para borda e placa; escura = sala à meia-luz. */
+.pv-scene--light {
+  background: #ebe7e0;
+}
+.pv-scene--dark {
+  background: #2b2925;
+}
+.pv-artwork {
+  position: relative;
+  width: 86%;
+  margin-top: 20dvh;
+}
+.pv-artwork img {
+  display: block;
+  width: 100%;
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .pv-scene {
+    justify-content: flex-start;
+  }
+  .pv-artwork {
+    width: 36%;
+    margin: 18dvh 0 0 14%;
+  }
+}
+
+/* Rótulo em RA simulado como o A-Frame desenha: faixa plana visor, Fraunces 700, faixa fina amarela. */
+.pv-ar {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  box-sizing: border-box;
+  width: 100%;
+  aspect-ratio: 1 / 0.3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35em;
+  background: var(--ar-plate);
+  font-family: 'Fraunces', var(--font-serif);
+  font-weight: 700;
+  text-align: center;
+  font-size: clamp(0.75rem, 5.4cqi, 1.25rem);
+}
+.pv-artwork {
+  container-type: inline-size;
+}
+.pv-ar__title {
+  color: var(--ar-text);
+  font-size: 1.15em;
+  line-height: 1.15;
+}
+.pv-ar__rule {
+  width: 16%;
+  height: 0.12em;
+  background: var(--ar-rule);
+}
+.pv-ar__artist {
+  color: var(--ar-text-secondary);
+  font-size: 0.7em;
+}

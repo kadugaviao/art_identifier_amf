@@ -1,7 +1,8 @@
 # Protótipo: Sistema de identificação de obras do museu da Antonio Meneghetti Faculdade (AMF)
 
-> **Teste inicial.** Objetivo é provar que o fluxo funciona no celular. Sem design,
-> sem painel admin, sem otimizações de produção.
+> **Teste inicial.** Objetivo é provar que o fluxo funciona no celular. Sem painel admin
+> e sem otimizações de produção. O visual segue o design system do Toninho (ver a seção
+> "Design system" do `README.md`).
 
 ## 1. Objetivo
 Sistema web em que o visitante aponta a câmera do celular para uma obra e recebe um
@@ -9,7 +10,7 @@ texto em realidade aumentada com a história da obra, acompanhado de narração 
 
 ## 2. Fluxo do usuário
 1. O visitante escaneia um QR code, que abre o site no navegador do celular.
-2. A página inicial tem um botão **"Abrir câmera"**.
+2. A página inicial apresenta o Toninho e tem um botão **"Começar visita"** (abre a câmera).
 3. Ao tocar, a câmera abre ocupando a tela inteira dentro do site
    (100% do viewport — não usar Fullscreen API, que o iPhone não suporta).
 4. O visitante aponta a câmera para uma obra.
@@ -19,9 +20,23 @@ texto em realidade aumentada com a história da obra, acompanhado de narração 
    o tamanho da obra e fica ilegível em obras pequenas ou distantes).
 
 Regras mínimas:
-- Se a obra sair do quadro, o texto some mas a narração continua; ao reencontrar a
-  mesma obra, a narração não reinicia.
-- Se outra obra for reconhecida, troca o texto e a narração.
+- Se a obra sair do quadro, o texto longo recolhe mas a narração continua; título, artista,
+  o controle da narração e o botão **"Ler a história"** (reabre o texto) continuam na tela,
+  mesmo depois que a narração acaba. Ao reencontrar a mesma obra, a narração não reinicia.
+- A história fica num painel baixo (até 40% da tela, com rolagem); o botão de seta no canto
+  abre o painel até logo abaixo do "Fechar câmera" para ler tudo, e recolhe de novo.
+  "Ler a história" já abre inteira; outra obra reconhecida volta ao painel baixo.
+- Se outra obra for reconhecida, troca o texto e a narração (obra sem áudio para a anterior).
+- Botão da narração sempre visível enquanto houver narração (WCAG 1.4.2): pausar, retomar,
+  "Ouvir de novo" no fim e "Ouvir narração" quando o navegador não deixou tocar sozinha
+  (no iPhone, um toque nele toca).
+- O rótulo em RA nunca sai da tela nem fica embaixo da fala: se a obra estiver maior que a
+  tela, ele encolhe e se desloca para a área livre (`features/ar/fitLabel.ts`). O título
+  cabe numa linha (o tamanho é medido na fonte do troika).
+- Erros, cada um com o que aconteceu + o que fazer: sem https, obras não carregaram, RA não
+  carregou e câmera (acesso negado, ocupada por outro app, nenhuma câmera, navegador sem
+  suporte, ou outro motivo). O motivo da câmera só é descoberto depois da falha
+  (`features/ar/cameraError.ts`), para o caminho feliz não ficar mais lento.
 - Botão HTML **"Fechar câmera"** (desliga a câmera e para o áudio), clicável a qualquer
   momento, inclusive durante o carregamento.
 - Funciona com o celular em pé ou deitado: ao girar, o MindAR é reiniciado com a câmera
@@ -167,9 +182,11 @@ frontend/src/
 │   │   └── artworks.ts          # tipo Artwork + fetch de /api/artworks
 │   ├── ar/                      # ÚNICO lugar que conhece MindAR/A-Frame
 │   │   ├── loadArScripts.ts     # injeta aframe → mindar → troika em sequência (uma vez)
-│   │   └── ArScene.tsx          # monta/desmonta a <a-scene>, painel de texto, emite found/lost
+│   │   ├── ArScene.tsx          # monta/desmonta a <a-scene>, rótulo em RA, emite found/lost/erro
+│   │   ├── fitLabel.ts          # mantém o rótulo em RA inteiro na área livre da tela
+│   │   └── cameraError.ts       # descobre por que a câmera não abriu (depois da falha)
 │   └── narration/
-│       └── narrator.ts          # elemento <audio> único, unlock iOS, play/stop
+│       └── narrator.ts          # elemento <audio> único, unlock iOS, play/toggle/stop e estado
 └── styles.css
 frontend/public/
 ├── ar/                          # aframe, mindar, troika (copiados do npm), targets.mind
@@ -232,6 +249,12 @@ art_identifier_amf/
   no celular (iPhone/Safari e Android/Chrome).
 - As 3 obras são reconhecidas, o texto aparece com acentos corretos e a narração
   toca sem toque adicional, inclusive no iPhone.
+
+### Teste automatizado com câmera falsa
+- `npm run e2e` (com o back e o `npm run dev` rodando): o Chrome instalado abre o app com um
+  vídeo da obra no lugar da câmera e confere RA em pé e deitado, narração bloqueada como no
+  iPhone, pausar/retomar, obra fora do quadro, "Ler a história", troca de obra e os erros de
+  câmera. Não substitui o celular de verdade.
 
 ### Como testar sem iPhone próprio
 - Desenvolvimento: Chrome no notebook com webcam, apontando para a obra no celular.

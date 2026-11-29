@@ -1,0 +1,550 @@
+/*
+ * CSS dos componentes do design system Museu AMF — família do Toninho (prefixo .amf-, mais .toninho).
+ * Só var(--…) dos tokens gerados em src/styles.css. Sem gradiente, blur, brilho nem sombra difusa.
+ * Pincelada só em poucos pontos: o Toninho, o botão, a borda da fala e o sublinhado do título.
+ */
+
+.amf-icon {
+  width: var(--size-icon);
+  height: var(--size-icon);
+  flex: none;
+}
+
+/* ---------- Foco ---------- */
+/* Papel: contorno nanquim de 3px (17:1). */
+:where(.amf-btn, .amf-link):focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-gap);
+}
+/* Câmera: anel verde-olho entre dois anéis de visor (vale sobre qualquer vídeo). */
+:where(.amf-cam-btn, .amf-narr, .amf-speech__body, [data-theme='camera'] .amf-btn):focus-visible {
+  outline: var(--focus-ring-gap) solid transparent; /* aparece no modo de alto contraste */
+  box-shadow:
+    0 0 0 var(--focus-ring-gap) var(--color-focus-contrast),
+    0 0 0 calc(var(--focus-ring-gap) + var(--focus-ring-width)) var(--color-focus),
+    0 0 0 calc(var(--focus-ring-gap) * 2 + var(--focus-ring-width)) var(--color-focus-contrast);
+}
+
+/* ---------- Posição fixa no topo, fora da safe-area ---------- */
+.amf-pin {
+  position: fixed;
+  z-index: var(--z-controls);
+  top: max(var(--space-3), env(safe-area-inset-top));
+}
+.amf-pin--top-start {
+  left: max(var(--space-3), env(safe-area-inset-left));
+}
+.amf-pin--top-end {
+  right: max(var(--space-3), env(safe-area-inset-right));
+}
+
+/* ---------- Botão primário: mancha amarela ---------- */
+.amf-btn {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  min-width: var(--size-touch);
+  min-height: var(--size-touch);
+  margin: 0;
+  padding: var(--space-3) var(--space-7) var(--space-3) var(--space-5);
+  background: none;
+  border: 0;
+  color: var(--color-on-accent);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.amf-btn__mancha {
+  position: absolute;
+  inset: calc(var(--space-1) * -1) 0;
+  z-index: -1;
+  width: 100%;
+  height: calc(100% + var(--space-2));
+  color: var(--color-accent);
+  transition: filter var(--duration-fast) var(--easing-standard);
+}
+.amf-btn:hover .amf-btn__mancha,
+.amf-btn:active .amf-btn__mancha {
+  filter: drop-shadow(var(--shadow-offset));
+}
+.amf-btn[aria-disabled='true'] {
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+.amf-btn[aria-disabled='true'] .amf-btn__mancha {
+  color: var(--color-disabled);
+  filter: none;
+}
+
+/* ---------- Controles sobre a câmera ---------- */
+.amf-cam-btn,
+.amf-narr {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  min-width: var(--size-touch);
+  min-height: var(--size-touch);
+  margin: 0;
+  padding: var(--space-3) var(--space-4) var(--space-3) var(--space-3);
+  color: var(--color-text);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.amf-cam-btn {
+  background: var(--color-overlay);
+  border: var(--border-width-hairline) solid var(--color-border);
+}
+.amf-cam-btn--icon {
+  padding: var(--space-3);
+}
+.amf-narr {
+  background: transparent;
+  border: var(--border-width-control) solid var(--color-border);
+}
+.amf-narr[aria-disabled='true'] {
+  cursor: progress;
+}
+
+/* ---------- Toninho (render 3D em camadas: corpo, cabeça e olhos) ---------- */
+/* Camadas em HTML empilhadas na mesma caixa (proporção do render). Só transform anima, para rodar na GPU. */
+.toninho {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+.toninho__figure,
+.toninho__head,
+.toninho__eyes,
+.toninho__layer {
+  position: absolute;
+  inset: 0;
+}
+.toninho__layer {
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  pointer-events: none;
+}
+.toninho__mask {
+  position: absolute;
+}
+.toninho--flip .toninho__figure {
+  transform: scaleX(-1);
+}
+/* Olhos: um "LED" chapado (sem brilho, na cor do token) dentro de uma janela que o recorta. Deslocar o LED
+   na janela muda a expressão só com transform: cortado embaixo (∩) é contente, em cima (∪) é preocupado. */
+.toninho__eye-box {
+  position: absolute;
+  overflow: hidden;
+  /* cantos um pouco mais fechados que o do olho: parado não corta nada; deslocado, o lado cortado fica macio */
+  border-radius: 40% / 30%;
+  transition: scale var(--duration-slow) var(--easing-standard);
+}
+.toninho__eye {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  background: var(--palette-olho);
+  transition:
+    transform calc(var(--duration-blink) / 2) var(--easing-loop),
+    translate var(--duration-slow) var(--easing-standard);
+}
+.toninho--blink .toninho__eye {
+  transform: scaleY(0.1);
+}
+
+/* Entrada: as pinceladas da máscara são "puxadas" (stroke-dashoffset), de cima para baixo. */
+.toninho--paint .toninho__paint {
+  stroke-dasharray: 1;
+  animation: toninho-paint calc(var(--duration-paint) * var(--len)) var(--easing-standard)
+    calc(var(--duration-paint) * var(--at)) both;
+}
+.toninho--paint .toninho__paint-fill {
+  animation: amf-fade-in calc(var(--duration-paint) * 0.1) linear calc(var(--duration-paint) * 0.9) both;
+}
+@keyframes toninho-paint {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Movimento. Cada parte tem uma posição base por pose (rotate/translate/scale, com transição, então
+   trocar de pose não dá tranco) e um movimento contínuo (transform), que se somam. O corpo nunca se move:
+   a cabeça gira no topo do pescoço. Os valores são frações da caixa, então valem nos dois tamanhos. */
+.toninho__head {
+  will-change: transform;
+  transition: rotate var(--duration-slow) var(--easing-standard);
+  animation: var(--head-enter, none), var(--head-loop, none);
+}
+.toninho__eyes {
+  transition: translate var(--duration-slow) var(--easing-standard);
+  animation: var(--eyes-enter, none), var(--eyes-loop, none);
+}
+.toninho__eye-box {
+  animation: var(--eye-loop, none);
+}
+
+/* Parado: a cabeça sobe e desce ~1 px; de vez em quando o olhar pula para um lado e volta. Pisca (JS só
+   alterna a classe). Olhos reais não deslizam: pulam rápido e param (sacadas), daí o easing-settle. */
+.toninho--idle {
+  --head-loop: toninho-breathe var(--duration-idle) var(--easing-loop) infinite alternate;
+  --eyes-loop: toninho-glance calc(var(--duration-idle) * 2) var(--easing-settle) infinite;
+}
+@keyframes toninho-glance {
+  0%,
+  30%,
+  49%,
+  70%,
+  87%,
+  100% {
+    transform: none;
+  }
+  33%,
+  46% {
+    transform: translate(-3%, -1%);
+  }
+  73%,
+  84% {
+    transform: translate(3%, 0.6%);
+  }
+}
+@keyframes toninho-breathe {
+  to {
+    transform: translateY(-0.45%);
+  }
+}
+
+/* Procurando: o olhar pula para um lado, ajusta, pula para o outro (sacadas com pausa); a cabeça vem
+   atrás só nos pulos grandes. Nos extremos os olhos se aproximam e a cabeça estreita um pouco: lê como
+   o rosto virando, coisa que girar uma imagem plana não faz. */
+.toninho--searching {
+  --eyes-loop: toninho-scan-eyes calc(var(--duration-search) * 2) var(--easing-settle) infinite;
+  --head-loop: toninho-scan-head calc(var(--duration-search) * 2) var(--easing-loop)
+    calc(var(--duration-search) * 0.1) infinite backwards;
+}
+@keyframes toninho-scan-eyes {
+  0%,
+  100% {
+    transform: none;
+  }
+  5%,
+  28% {
+    transform: translateX(-6%) scaleX(0.94);
+  }
+  33%,
+  42% {
+    transform: translateX(-2%);
+  }
+  48%,
+  72% {
+    transform: translateX(6%) scaleX(0.94);
+  }
+  77%,
+  88% {
+    transform: translateX(2%);
+  }
+}
+@keyframes toninho-scan-head {
+  0%,
+  100% {
+    transform: none;
+  }
+  8%,
+  30% {
+    transform: translateX(-0.6%) rotate(-5deg) scaleX(0.97);
+  }
+  50%,
+  74% {
+    transform: translateX(0.6%) rotate(5deg) scaleX(0.97);
+  }
+}
+
+/* Falando: olha para a fala (para baixo e para a frente), olhos contentes (∩), acena de leve e os olhos
+   se apertam um pouco no ritmo. */
+.toninho--speaking .toninho__head {
+  rotate: -3deg;
+}
+.toninho--speaking .toninho__eye {
+  translate: 0 20%;
+}
+.toninho--speaking .toninho__eyes {
+  translate: -3% 1.3%;
+}
+.toninho--speaking {
+  --head-loop: toninho-nod var(--duration-nod) var(--easing-loop) infinite alternate;
+  --eye-loop: toninho-squint var(--duration-nod) var(--easing-loop) infinite alternate;
+}
+@keyframes toninho-nod {
+  from {
+    transform: rotate(-2deg);
+  }
+  to {
+    transform: rotate(2deg);
+  }
+}
+@keyframes toninho-squint {
+  to {
+    scale: 1 0.92;
+  }
+}
+
+/* Erro: cabeça inclinada, olhos menores e preocupados (∪), parado. */
+.toninho--alert .toninho__head {
+  rotate: 8deg;
+}
+.toninho--alert .toninho__eye {
+  translate: 0 -18%;
+}
+.toninho--alert .toninho__eye-box {
+  scale: 0.78;
+}
+
+/* A fala abre ou é repintada (outra obra): olhos e cabeça vêm de "olhando para longe" até a fala,
+   no tempo da pincelada da moldura; os olhos chegam antes. */
+.amf-speech--paint .toninho {
+  --head-enter: toninho-turn-head var(--duration-brush) var(--easing-enter) calc(var(--duration-brush) * 0.25) backwards;
+  --eyes-enter: toninho-turn-eyes var(--duration-brush) var(--easing-enter) backwards;
+}
+@keyframes toninho-turn-head {
+  from {
+    rotate: 7deg;
+  }
+}
+@keyframes toninho-turn-eyes {
+  from {
+    translate: 7% -2%;
+  }
+}
+
+/* ---------- A fala do Toninho ---------- */
+.amf-speech {
+  color: var(--color-text);
+}
+.amf-speech__toninho {
+  position: absolute;
+  z-index: 1;
+  left: var(--space-4);
+  bottom: 100%;
+  width: var(--size-toninho-scan);
+  /* desce 13,3% da altura (a barra dos ombros fica a 86,8%): ela apoia na borda e os braços pendem por cima */
+  transform: translateY(13.3%);
+}
+.amf-speech__block {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-height: 0;
+  padding: var(--space-6) var(--space-6) var(--space-5);
+}
+.amf-speech__frame {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.frame__fill {
+  fill: var(--color-overlay);
+}
+.frame__ink {
+  stroke: var(--color-brush);
+}
+.frame__accent {
+  stroke: var(--color-accent);
+}
+.amf-speech__content {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+/* Ao abrir: a moldura é pintada da esquerda para a direita; o texto entra depois. */
+.amf-speech--paint .amf-speech__frame {
+  animation: amf-paint-wipe var(--duration-brush) var(--easing-enter) both;
+}
+.amf-speech--paint .amf-speech__content {
+  animation: amf-fade-in var(--duration-base) var(--easing-enter) calc(var(--duration-brush) * 0.6) both;
+}
+.amf-speech--paint .amf-speech__toninho {
+  animation: amf-fade-in var(--duration-base) var(--easing-enter) both;
+}
+@keyframes amf-paint-wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* Partes da história aberta */
+.amf-speech__eyebrow {
+  margin: 0;
+  color: var(--color-accent-text);
+}
+.amf-speech__title {
+  margin: var(--space-1) 0 0;
+}
+.amf-speech__underline {
+  display: block;
+  width: min(9rem, 50%);
+  height: var(--space-2);
+  margin-top: var(--space-1);
+  color: var(--color-accent);
+}
+.amf-speech__artist {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-muted);
+}
+.amf-speech__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  margin-top: var(--space-3);
+}
+.amf-speech__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-width: var(--size-content-max);
+  margin-top: var(--space-4);
+  padding: var(--space-3) 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* fios finos marcam a janela de rolagem: o texto cortado lê como "continua" */
+  border-block: var(--border-width-hairline) solid var(--color-divider);
+}
+.amf-speech__body p {
+  margin: 0 0 var(--space-4);
+}
+.amf-speech__body p:last-child {
+  margin-bottom: 0;
+}
+
+/* Recado curto (carregando, saiu do quadro, erro) */
+.amf-speech--compact .amf-speech__block {
+  padding: var(--space-5) var(--space-6) var(--space-4);
+}
+.amf-msg {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+}
+.amf-msg__icon {
+  display: inline-flex;
+  flex: none;
+}
+.amf-msg__text {
+  margin: 0;
+  padding-top: calc((var(--size-icon) - var(--font-size-caption) * var(--line-height-caption)) / 2);
+}
+.amf-msg__title {
+  position: relative;
+  isolation: isolate;
+  font-weight: var(--font-weight-label);
+  color: var(--color-text);
+}
+/* Erro sem vermelho: marca-texto amarelo em pincelada, por baixo do título (só na metade de baixo). */
+.amf-msg__mark {
+  position: absolute;
+  left: calc(var(--space-1) * -1);
+  right: calc(var(--space-1) * -1);
+  bottom: -0.15em;
+  z-index: -1;
+  width: calc(100% + var(--space-2));
+  height: 0.45em;
+  color: var(--color-accent);
+}
+.amf-msg__detail {
+  display: block;
+  color: var(--color-text-muted);
+}
+
+/* ---------- Narração tocando ---------- */
+.amf-voice {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text);
+}
+.amf-voice__bars {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: var(--size-icon);
+}
+.amf-voice__bars i {
+  display: block;
+  width: var(--space-1);
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--color-active);
+  transform-origin: center;
+  animation: amf-voice calc(var(--duration-idle) / 4) ease-in-out infinite alternate;
+}
+.amf-voice__bars i:nth-child(1) {
+  height: 55%;
+}
+.amf-voice__bars i:nth-child(2) {
+  animation-delay: calc(var(--duration-idle) / -9);
+}
+.amf-voice__bars i:nth-child(3) {
+  height: 70%;
+  animation-delay: calc(var(--duration-idle) / -5);
+}
+@keyframes amf-voice {
+  from {
+    transform: scaleY(0.4);
+  }
+}
+
+@keyframes amf-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------- Indicador de carregamento ---------- */
+.amf-spinner {
+  display: inline-block;
+  box-sizing: border-box;
+  width: var(--size-icon);
+  height: var(--size-icon);
+  border: var(--border-width-control) solid var(--color-text-muted);
+  border-top-color: transparent;
+  border-radius: var(--radius-full);
+  animation: amf-spin calc(var(--duration-slow) * 3) linear infinite;
+}
+@keyframes amf-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* ---------- Movimento reduzido: nada se pinta, gira ou mexe; tudo aparece pronto ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .toninho *,
+  .amf-speech *,
+  .amf-speech,
+  .amf-voice__bars i,
+  .amf-spinner {
+    animation: none !important;
+  }
+  .amf-spinner {
+    border-style: dotted;
+    border-top-color: var(--color-text-muted);
+  }
+}

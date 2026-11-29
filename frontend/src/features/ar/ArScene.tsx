@@ -1,12 +1,35 @@
 import { useEffect, useRef } from 'react';
 import type { Artwork } from '../artworks/artworks';
+import { cameraErrorReason, cameraSupported, type CameraError } from './cameraError';
+import { LABEL, registerFitLabel } from './fitLabel';
 import { loadArScripts } from './loadArScripts';
 
 type Props = {
   artworks: Artwork[];
+  onReady: () => void;
   onFound: (targetIndex: number) => void;
-  onError: (message: string) => void;
+  onLost: (targetIndex: number) => void;
+  /** camera-*: por que o navegador não abriu a câmera · ar: os scripts da RA não carregaram */
+  onError: (kind: CameraError | 'ar') => void;
 };
+
+type Handlers = Pick<Props, 'onFound' | 'onLost'>;
+
+// Rótulo em RA, com o estilo simples que o A-Frame faz bem: uma faixa plana visor, sólida,
+// título em Fraunces 700 e uma faixa fina amarela sob ele. As cores são os tokens ar-* do styles.css,
+// lidos ao montar a cena, para a RA seguir o tokens.json.
+function arStyle() {
+  const css = getComputedStyle(document.documentElement);
+  const token = (name: string) => css.getPropertyValue(`--ar-${name}`).trim();
+  return {
+    plate: token('plate'),
+    plateOpacity: Number(token('plate-opacity') || 1),
+    text: token('text'),
+    secondary: token('text-secondary'),
+    rule: token('rule'),
+    font: '/fonts/fraunces-700.woff',
+  };
+}
 
 type MindarSystem = { start(): void; stop(): void; video?: HTMLVideoElement };
 type SceneEl = HTMLElement & { systems?: Record<string, MindarSystem | undefined> };
@@ -19,22 +42,50 @@ function el(tag: string, attrs: Record<string, string>, children: HTMLElement[] 
 }
 
 // Monta a cena com DOM puro: o React só é dono do <div> container, nunca dos elementos A-Frame.
-function buildScene(artworks: Artwork[], targetsSrc: string, onFound: (i: number) => void): SceneEl {
-  const targets = artworks.map((a) => {
-    const target = el('a-entity', { 'mindar-image-target': `targetIndex: ${a.targetIndex}` }, [
-      // Na obra só título e artista; a história vai no painel fixo da ScanPage (legível a qualquer distância).
-      el('a-plane', { color: '#000', opacity: '0.75', width: '1', height: '0.25', position: '0 0 0.01' }),
+const TITLE_MAX = 0.075; // em unidades da obra (1 = largura)
+const TITLE_WIDTH = 0.9;
+
+/** Tamanho do título que cabe numa linha: mede o texto na mesma fonte que o troika usa. */
+async function titleSizes(titles: string[]): Promise<number[]> {
+  const face = new FontFace('amf-ar-title', `url(${arStyle().font})`);
+  document.fonts.add(await face.load());
+  const ctx = document.createElement('canvas').getContext('2d')!;
+  ctx.font = '100px amf-ar-title';
+  // o font-size do troika é a altura do em, como o px do canvas: largura em em = medida / 100
+  return titles.map((t) => Math.min(TITLE_MAX, (TITLE_WIDTH * 0.97) / (ctx.measureText(t).width / 100)));
+}
+
+function buildScene(artworks: Artwork[], titleSize: number[], targetsSrc: string, on: Handlers): SceneEl {
+  const AR = arStyle();
+  const plateMaterial = `shader: flat; color: ${AR.plate}; opacity: ${AR.plateOpacity}; transparent: ${AR.plateOpacity < 1}`;
+  const targets = artworks.map((a, i) => {
+    // Na obra só título e artista; a história vai na fala do Toninho (legível a qualquer distância).
+    // amf-fit encolhe e desloca o rótulo para ele caber inteiro na área livre da tela.
+    const label = el('a-entity', { 'amf-fit': '' }, [
+      el('a-plane', { material: plateMaterial, width: String(LABEL.w), height: String(LABEL.h), position: '0 0 0.01' }),
       el('a-troika-text', {
-        value: `${a.title}\n${a.artist}`,
-        font: '/fonts/roboto.woff',
-        'font-size': '0.07',
+        value: a.title,
+        font: AR.font,
+        'font-size': String(titleSize[i]),
+        align: 'center',
+        'max-width': String(TITLE_WIDTH),
+        color: AR.text,
+        position: '0 0.055 0.02',
+      }),
+      el('a-plane', { material: `shader: flat; color: ${AR.rule}`, width: '0.16', height: '0.008', position: '0 0 0.02' }),
+      el('a-troika-text', {
+        value: a.artist,
+        font: AR.font,
+        'font-size': '0.045',
         align: 'center',
         'max-width': '0.9',
-        color: '#fff',
-        position: '0 0 0.02',
+        color: AR.secondary,
+        position: '0 -0.065 0.02',
       }),
     ]);
-    target.addEventListener('targetFound', () => onFound(a.targetIndex));
+    const target = el('a-entity', { 'mindar-image-target': `targetIndex: ${a.targetIndex}` }, [label]);
+    target.addEventListener('targetFound', () => on.onFound(a.targetIndex));
+    target.addEventListener('targetLost', () => on.onLost(a.targetIndex));
     return target;
   });
 
@@ -52,10 +103,10 @@ function buildScene(artworks: Artwork[], targetsSrc: string, onFound: (i: number
   );
 }
 
-export default function ArScene({ artworks, onFound, onError }: Props) {
+export default function ArScene({ artworks, onReady, onFound, onLost, onError }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const callbacks = useRef({ onFound, onError });
-  callbacks.current = { onFound, onError };
+  const callbacks = useRef({ onReady, onFound, onLost, onError });
+  callbacks.current = { onReady, onFound, onLost, onError };
 
   useEffect(() => {
     let cancelled = false; // StrictMode monta duas vezes: a primeira montagem não cria cena
@@ -76,18 +127,33 @@ export default function ArScene({ artworks, onFound, onError }: Props) {
     };
     window.addEventListener('resize', restartIfRotated);
 
-    loadArScripts()
-      .then((targetsSrc) => {
+    if (!cameraSupported()) {
+      callbacks.current.onError('camera-unsupported');
+      return () => window.removeEventListener('resize', restartIfRotated);
+    }
+
+    // Se só a fonte falhar, o título usa um tamanho menor fixo em vez de derrubar a RA.
+    const sizes = titleSizes(artworks.map((a) => a.title)).catch(() => artworks.map(() => TITLE_MAX * 0.7));
+    Promise.all([loadArScripts(), sizes])
+      .then(([targetsSrc, titleSize]) => {
         if (cancelled || !containerRef.current) return;
-        scene = buildScene(artworks, targetsSrc, (i) => callbacks.current.onFound(i));
+        registerFitLabel();
+        scene = buildScene(artworks, titleSize, targetsSrc, {
+          onFound: (i) => callbacks.current.onFound(i),
+          onLost: (i) => callbacks.current.onLost(i),
+        });
         scene.addEventListener('arReady', () => {
           ready = true;
+          callbacks.current.onReady();
           restartIfRotated(); // girou enquanto ainda iniciava
         });
-        scene.addEventListener('arError', () => callbacks.current.onError('Não foi possível abrir a câmera.'));
+        scene.addEventListener('arError', () => {
+          if (cancelled) return; // já fechou: não pede a câmera de novo
+          cameraErrorReason().then((reason) => !cancelled && callbacks.current.onError(reason));
+        });
         containerRef.current.appendChild(scene);
       })
-      .catch(() => callbacks.current.onError('Não foi possível carregar a realidade aumentada.'));
+      .catch(() => callbacks.current.onError('ar'));
 
     return () => {
       cancelled = true;
