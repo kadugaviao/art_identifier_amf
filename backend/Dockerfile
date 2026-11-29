@@ -24,13 +24,21 @@ FROM eclipse-temurin:21-jre
 RUN apt-get update \
  && apt-get install -y --no-install-recommends ffmpeg \
  && rm -rf /var/lib/apt/lists/*
-# shortcut: binário x86_64; para ARM trocar por piper_linux_aarch64.tar.gz
-RUN curl -fsSL https://github.com/rhasspy/piper/releases/download/2023.11.14-2/piper_linux_x86_64.tar.gz \
-    | tar -xz -C /opt \
- && mkdir -p /opt/voices \
+# shortcut: binário x86_64; para ARM trocar por piper_linux_aarch64.tar.gz (e o hash)
+# Hashes conferidos: a voz bate com o publicado no Hugging Face; o Piper (o GitHub não publica hash dessa
+# versão) é o do download de 29/11/2026. Se a origem trocar o arquivo, o build para aqui.
+RUN mkdir -p /opt/voices \
  && V=https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/faber/medium/pt_BR-faber-medium.onnx \
+ && curl -fsSL -o /tmp/piper.tar.gz https://github.com/rhasspy/piper/releases/download/2023.11.14-2/piper_linux_x86_64.tar.gz \
  && curl -fsSL -o /opt/voices/pt_BR-faber-medium.onnx "$V" \
- && curl -fsSL -o /opt/voices/pt_BR-faber-medium.onnx.json "$V.json"
+ && curl -fsSL -o /opt/voices/pt_BR-faber-medium.onnx.json "$V.json" \
+ && printf '%s  %s\n' \
+      a50cb45f355b7af1f6d758c1b360717877ba0a398cc8cbe6d2a7a3a26e225992 /tmp/piper.tar.gz \
+      75e913eb463db0b6ac7ddf68d3e4c9ac19ace36dc3b710a81039b448352b8ffc /opt/voices/pt_BR-faber-medium.onnx \
+      6b6801319e5a70aa4d75c63343515f55d1cd671ecd1ac511586bc16216812261 /opt/voices/pt_BR-faber-medium.onnx.json \
+    | sha256sum -c - \
+ && tar -xzf /tmp/piper.tar.gz -C /opt \
+ && rm /tmp/piper.tar.gz
 
 RUN useradd --system --uid 10001 app && mkdir -p /data/audio && chown app /data/audio
 COPY --from=back /back/target/art-identifier-0.1.0.jar /app/app.jar
