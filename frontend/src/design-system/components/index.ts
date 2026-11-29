@@ -5,5 +5,5 @@ export { NarrationControl, type NarrationState } from './NarrationControl';
 export { NarrationIndicator } from './NarrationIndicator';
 export { Toninho, preloadToninho, type ToninhoPose } from './Toninho';
 export { ToninhoSpeech } from './ToninhoSpeech';
-export { IconAlert, IconClose, IconInfo, IconPause, IconPlay, Spinner } from './icons';
+export { IconAlert, IconChevronUp, IconClose, IconInfo, IconPause, IconPlay, Spinner } from './icons';
 export { Mancha, ManchaFundo, Respingo, Seco, SpeechFrame, Traco, Virgula } from '../brush/Brush';

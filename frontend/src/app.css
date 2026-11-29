@@ -134,6 +134,30 @@ body {
 }
 .story .amf-speech__block {
   max-height: var(--size-sheet-max);
+  transition: max-height var(--duration-slow) var(--easing-standard);
+}
+/* Aberta: até logo abaixo do "Fechar câmera", deixando o Toninho (1,1 × a largura) apoiado na borda. */
+.story--expanded .amf-speech__block {
+  max-height: calc(
+    100dvh - max(var(--space-3), env(safe-area-inset-top)) - var(--size-touch) - var(--space-3) -
+      var(--size-toninho-scan) * 1.1 - max(var(--space-2), env(safe-area-inset-bottom))
+  );
+}
+/* Abrir/recolher no canto da fala, sem tirar altura do texto. */
+.story__expand {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+}
+.story__expand .amf-icon {
+  transition: transform var(--duration-slow) var(--easing-standard);
+}
+.story__expand[aria-expanded='true'] .amf-icon {
+  transform: rotate(180deg);
+}
+.story .amf-speech__eyebrow,
+.story .amf-speech__title {
+  padding-right: var(--size-touch);
 }
 
 /* Recados curtos do Toninho (carregando, procurando, erro). Região live: montada uma vez.
@@ -171,6 +195,14 @@ body {
     padding-top: var(--space-5);
     flex: 1 1 auto;
     max-height: none;
+  }
+  /* deitado a coluna já vai do alto até embaixo: não há o que abrir */
+  .story__expand {
+    display: none;
+  }
+  .story .amf-speech__eyebrow,
+  .story .amf-speech__title {
+    padding-right: 0;
   }
   .status,
   .lost {

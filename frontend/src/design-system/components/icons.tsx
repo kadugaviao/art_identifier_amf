@@ -28,6 +28,13 @@ export const IconClose = () => (
   </Icon>
 );
 
+/** Seta para cima; virada (CSS) quando o painel já está aberto. */
+export const IconChevronUp = () => (
+  <Icon>
+    <path d="M6 15l6-6 6 6" />
+  </Icon>
+);
+
 export const IconPause = () => (
   <Icon>
     <path d="M9 5v14M15 5v14" />
