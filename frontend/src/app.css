@@ -143,11 +143,11 @@ body {
       var(--size-toninho-scan) * 1.1 - max(var(--space-2), env(safe-area-inset-bottom))
   );
 }
-/* Abrir/recolher no canto da fala, sem tirar altura do texto. */
+/* Abrir/recolher no canto da fala, sem tirar altura do texto; afastado da pincelada da moldura. */
 .story__expand {
   position: absolute;
-  top: var(--space-3);
-  right: var(--space-3);
+  top: var(--space-5);
+  right: var(--space-5);
 }
 .story__expand .amf-icon {
   transition: transform var(--duration-slow) var(--easing-standard);
