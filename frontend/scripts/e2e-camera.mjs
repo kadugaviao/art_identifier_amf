@@ -106,6 +106,22 @@ async function sequence() {
   await browser.close();
 }
 
+// Aberta pelo botão, a história não recolhe quando a obra sai do quadro; outra obra volta ao painel baixo.
+async function expanded() {
+  const { browser, page } = await open({ args: [...gl, ...cam('sequencia.mjpeg')] });
+  await page.locator('.story').waitFor({ timeout: 45000 });
+  await page.getByRole('button', { name: 'Abrir a história inteira' }).click();
+  await page.evaluate(() => {
+    window.__lostShown = false;
+    new MutationObserver(() => { if (document.querySelector('.lost')) window.__lostShown = true; })
+      .observe(document.body, { childList: true, subtree: true });
+  });
+  await page.waitForFunction(() => document.querySelector('#story-title')?.textContent === 'A Noite Estrelada', null, { timeout: 45000 });
+  check('aberta: não recolhe com a obra fora do quadro', !(await page.evaluate(() => window.__lostShown)));
+  check('aberta: outra obra volta ao painel baixo', !(await page.locator('.story--expanded').count()));
+  await browser.close();
+}
+
 async function cameraError(name, opts, expected) {
   const { browser, page } = await open(opts);
   await page.locator('.amf-msg__title').waitFor({ timeout: 30000 });
@@ -117,7 +133,7 @@ async function cameraError(name, opts, expected) {
 
 const tests = {
   ar: async () => { await ar('em-pe', { width: 390, height: 844 }); await ar('deitado', { width: 844, height: 390 }); },
-  blocked, sequence,
+  blocked, sequence, expanded,
   errors: async () => {
     // sem a flag de aceitar a permissão: o Chrome automatizado nega
     await cameraError('negada', { args: [...gl, '--use-fake-device-for-media-stream'] }, 'permissão');

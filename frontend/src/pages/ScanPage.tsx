@@ -13,7 +13,8 @@ export default function ScanPage({ onClose }: Props) {
   const [ready, setReady] = useState(false);
   const [current, setCurrent] = useState<Artwork | null>(null);
   const [visible, setVisible] = useState(false);
-  // "Ler a história": reabre o texto com a obra fora do quadro (quem não ouve não perde a história).
+  // História aberta (botão de abrir ou "Ler a história"): fica aberta mesmo com a obra fora do quadro,
+  // porque quem está lendo costuma baixar o celular. Fecha ao recolher ou ao reconhecer outra obra.
   const [reading, setReading] = useState(false);
   const narration = useSyncExternalStore(narrator.subscribe, narrator.status);
 
@@ -26,9 +27,9 @@ export default function ScanPage({ onClose }: Props) {
   function handleFound(targetIndex: number) {
     const artwork = artworks?.find((a) => a.targetIndex === targetIndex);
     if (!artwork) return;
+    if (artwork.id !== current?.id) setReading(false);
     setCurrent(artwork);
     setVisible(true);
-    setReading(false);
     // Obra sem áudio gerado: para a narração da anterior, para não contar uma história com o texto de outra.
     if (artwork.audioUrl) narrator.play(artwork.audioUrl);
     else narrator.stop();
@@ -64,7 +65,8 @@ export default function ScanPage({ onClose }: Props) {
         view={view}
         narration={narration}
         onToggleNarration={narrator.toggle}
-        onReadStory={() => setReading(true)}
+        expanded={reading}
+        onExpandedChange={setReading}
         onClose={onClose}
       />
     </main>

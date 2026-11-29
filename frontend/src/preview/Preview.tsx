@@ -116,7 +116,8 @@ function ScanPreview() {
         view={view}
         narration={narration}
         onToggleNarration={toggle}
-        onReadStory={() => setReading(true)}
+        expanded={reading}
+        onExpandedChange={setReading}
         onClose={() => {}}
       />
     </main>

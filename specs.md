@@ -25,7 +25,8 @@ Regras mínimas:
   mesmo depois que a narração acaba. Ao reencontrar a mesma obra, a narração não reinicia.
 - A história fica num painel baixo (até 40% da tela, com rolagem); o botão de seta no canto
   abre o painel até logo abaixo do "Fechar câmera" para ler tudo, e recolhe de novo.
-  "Ler a história" já abre inteira; outra obra reconhecida volta ao painel baixo.
+  "Ler a história" já abre inteira. Aberta, ela continua aberta mesmo se a obra sair do quadro
+  (quem lê costuma baixar o celular); só recolhe pelo botão ou quando outra obra é reconhecida.
 - Se outra obra for reconhecida, troca o texto e a narração (obra sem áudio para a anterior).
 - Botão da narração sempre visível enquanto houver narração (WCAG 1.4.2): pausar, retomar,
   "Ouvir de novo" no fim e "Ouvir narração" quando o navegador não deixou tocar sozinha

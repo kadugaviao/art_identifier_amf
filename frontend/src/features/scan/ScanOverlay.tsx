@@ -1,6 +1,6 @@
 // Tudo o que fica por cima da câmera. Só apresentação: a ScanPage decide o estado.
 // Mantém as classes .close, .story e .status.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import {
   CameraButton,
   IconAlert,
@@ -29,8 +29,10 @@ type Props = {
   narration: NarrationStatus;
   /** Pausa, retoma, toca a bloqueada ou recomeça a que acabou. */
   onToggleNarration?: () => void;
-  /** Reabre a história com a obra fora do quadro. */
-  onReadStory?: () => void;
+  /** História aberta até quase a tela toda; continua aberta mesmo se a obra sair do quadro. */
+  expanded?: boolean;
+  /** Abrir/recolher a história, inclusive pelo "Ler a história" da obra fora do quadro. */
+  onExpandedChange?: (expanded: boolean) => void;
   onClose: () => void;
 };
 
@@ -82,15 +84,19 @@ function Note({ view }: { view: ScanView }) {
   }
 }
 
-export default function ScanOverlay({ view, narration, onToggleNarration, onReadStory, onClose }: Props) {
+export default function ScanOverlay({
+  view,
+  narration,
+  onToggleNarration,
+  expanded = false,
+  onExpandedChange,
+  onClose,
+}: Props) {
   const playing = narration === 'playing';
   const control = narration !== 'idle' && <NarrationControl state={narration} onToggle={onToggleNarration} />;
 
   // Depois de "Ler a história" o botão some: o foco vai para o texto, e não se perde.
   const focusStory = useRef(false);
-  // História aberta até quase a tela toda (cobre a obra por escolha de quem quer ler). Vale só para a obra
-  // em que foi aberta: outra obra reconhecida volta ao painel baixo.
-  const [expandedId, setExpandedId] = useState<number | null>(null);
   const storyBody = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (view.kind !== 'story' || !focusStory.current) return;
@@ -111,7 +117,7 @@ export default function ScanOverlay({ view, narration, onToggleNarration, onRead
         <ToninhoSpeech
           key={view.artwork.id}
           as="section"
-          className={expandedId === view.artwork.id ? 'story story--expanded' : 'story'}
+          className={expanded ? 'story story--expanded' : 'story'}
           pose={playing ? 'speaking' : 'idle'}
           aria-labelledby="story-title"
         >
@@ -120,9 +126,9 @@ export default function ScanOverlay({ view, narration, onToggleNarration, onRead
             position="static"
             showLabel={false}
             icon={<IconChevronUp />}
-            label={expandedId === view.artwork.id ? 'Recolher a história' : 'Abrir a história inteira'}
-            aria-expanded={expandedId === view.artwork.id}
-            onClick={() => setExpandedId(expandedId === view.artwork.id ? null : view.artwork.id)}
+            label={expanded ? 'Recolher a história' : 'Abrir a história inteira'}
+            aria-expanded={expanded}
+            onClick={() => onExpandedChange?.(!expanded)}
           />
           <p className="amf-speech__eyebrow text-eyebrow">Obra reconhecida</p>
           <h2 id="story-title" className="amf-speech__title text-title">
@@ -175,8 +181,7 @@ export default function ScanOverlay({ view, narration, onToggleNarration, onRead
               className="amf-narr amf-narr--sheet text-label"
               onClick={() => {
                 focusStory.current = true;
-                setExpandedId(view.artwork.id); // quem pediu para ler recebe o texto inteiro
-                onReadStory?.();
+                onExpandedChange?.(true); // quem pediu para ler recebe o texto inteiro
               }}
             >
               <IconInfo />
