@@ -25,17 +25,18 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends ffmpeg \
  && rm -rf /var/lib/apt/lists/*
 # shortcut: binário x86_64; para ARM trocar por piper_linux_aarch64.tar.gz (e o hash)
+# A voz vem da tag v1.0.0 (não do main): o main passou a ter vozes do Piper 1.5, que o Piper 1.2 daqui não lê.
 # Hashes conferidos: a voz bate com o publicado no Hugging Face; o Piper (o GitHub não publica hash dessa
 # versão) é o do download de 29/11/2026. Se a origem trocar o arquivo, o build para aqui.
 RUN mkdir -p /opt/voices \
- && V=https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/faber/medium/pt_BR-faber-medium.onnx \
+ && V=https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/pt/pt_BR/faber/medium/pt_BR-faber-medium.onnx \
  && curl -fsSL -o /tmp/piper.tar.gz https://github.com/rhasspy/piper/releases/download/2023.11.14-2/piper_linux_x86_64.tar.gz \
  && curl -fsSL -o /opt/voices/pt_BR-faber-medium.onnx "$V" \
  && curl -fsSL -o /opt/voices/pt_BR-faber-medium.onnx.json "$V.json" \
  && printf '%s  %s\n' \
       a50cb45f355b7af1f6d758c1b360717877ba0a398cc8cbe6d2a7a3a26e225992 /tmp/piper.tar.gz \
-      75e913eb463db0b6ac7ddf68d3e4c9ac19ace36dc3b710a81039b448352b8ffc /opt/voices/pt_BR-faber-medium.onnx \
-      6b6801319e5a70aa4d75c63343515f55d1cd671ecd1ac511586bc16216812261 /opt/voices/pt_BR-faber-medium.onnx.json \
+      858555e3a064209c57088fe6bd70c4c3dc54d03eaa00c45d5ecaf43a33f95aa7 /opt/voices/pt_BR-faber-medium.onnx \
+      7e694de195ae3fc36dd732c445eb04fb49b649854893cb5506b978f0d50a1d6f /opt/voices/pt_BR-faber-medium.onnx.json \
     | sha256sum -c - \
  && tar -xzf /tmp/piper.tar.gz -C /opt \
  && rm /tmp/piper.tar.gz
