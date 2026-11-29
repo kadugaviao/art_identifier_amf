@@ -14,6 +14,9 @@ spring:
     hibernate:
       ddl-auto: validate
     open-in-view: false
+  mvc:
+    problemdetails:
+      enabled: true # erros da API no formato RFC 9457 (application/problem+json)
 
 server:
   forward-headers-strategy: framework # respeita X-Forwarded-* do túnel HTTPS

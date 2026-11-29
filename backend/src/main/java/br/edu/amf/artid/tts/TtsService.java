@@ -10,6 +10,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.time.Duration;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
@@ -20,6 +21,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.http.MediaType;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
@@ -27,6 +29,7 @@ import org.springframework.web.client.RestClient;
 @Service
 public class TtsService {
     private static final Logger log = LoggerFactory.getLogger(TtsService.class);
+    private static final Duration PROCESS_TIMEOUT = Duration.ofMinutes(2);
 
     private final ArtworkRepository repository;
     private final Path audioDir;
@@ -34,7 +37,7 @@ public class TtsService {
     private final String elevenLabsVoice;
     private final String piperBin;
     private final String piperModel;
-    private final RestClient http = RestClient.create();
+    private final RestClient http;
 
     public TtsService(ArtworkRepository repository,
                       @Value("${app.audio-dir}") String audioDir,
@@ -48,6 +51,11 @@ public class TtsService {
         this.elevenLabsVoice = elevenLabsVoice;
         this.piperBin = piperBin;
         this.piperModel = piperModel;
+        // Sem limite, uma ElevenLabs que não responde prenderia a geração para sempre; a síntese leva segundos.
+        var factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(Duration.ofSeconds(5));
+        factory.setReadTimeout(Duration.ofSeconds(60));
+        this.http = RestClient.builder().requestFactory(factory).build();
     }
 
     /** Na inicialização, gera o áudio das obras sem áudio ou cujo texto mudou. */
@@ -123,14 +131,27 @@ public class TtsService {
     }
 
     private static void run(List<String> command, String stdin) throws IOException, InterruptedException {
-        Process process = new ProcessBuilder(command).redirectErrorStream(true).start();
-        try (var in = process.getOutputStream()) {
-            if (stdin != null) in.write(stdin.getBytes(UTF_8));
-        }
-        String output = new String(process.getInputStream().readAllBytes(), UTF_8);
-        if (!process.waitFor(2, TimeUnit.MINUTES) || process.exitValue() != 0) {
-            process.destroyForcibly();
-            throw new IOException(command.get(0) + " falhou: " + output.strip());
+        run(command, stdin, PROCESS_TIMEOUT);
+    }
+
+    /** Roda o comando e desiste depois do limite. Visível para o teste (com limite curto). */
+    static void run(List<String> command, String stdin, Duration timeout) throws IOException, InterruptedException {
+        // A saída vai para um arquivo: ler o pipe antes do waitFor prenderia aqui se o processo travasse.
+        Path output = Files.createTempFile("tts-", ".log");
+        try {
+            Process process = new ProcessBuilder(command).redirectErrorStream(true).redirectOutput(output.toFile()).start();
+            try (var in = process.getOutputStream()) {
+                if (stdin != null) in.write(stdin.getBytes(UTF_8));
+            }
+            if (!process.waitFor(timeout.toMillis(), TimeUnit.MILLISECONDS)) {
+                process.destroyForcibly();
+                throw new IOException(command.get(0) + " passou de " + timeout.toSeconds() + " s e foi interrompido");
+            }
+            if (process.exitValue() != 0) {
+                throw new IOException(command.get(0) + " falhou: " + Files.readString(output).strip());
+            }
+        } finally {
+            Files.deleteIfExists(output);
         }
     }
 }

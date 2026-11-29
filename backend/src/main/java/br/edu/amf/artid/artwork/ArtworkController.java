@@ -47,7 +47,7 @@ public class ArtworkController {
     public ArtworkDto regenerateAudio(@PathVariable long id,
                                       @RequestHeader(value = "X-Admin-Token", required = false) String token) {
         // O site é público pelo túnel: sem token qualquer um poderia gastar créditos de TTS.
-        if (adminToken.isBlank() || !MessageDigest.isEqual(adminToken.getBytes(UTF_8), String.valueOf(token).getBytes(UTF_8))) {
+        if (token == null || adminToken.isBlank() || !MessageDigest.isEqual(adminToken.getBytes(UTF_8), token.getBytes(UTF_8))) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "X-Admin-Token inválido");
         }
         Artwork artwork = repository.findById(id)
