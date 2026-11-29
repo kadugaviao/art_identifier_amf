@@ -86,6 +86,8 @@ npm run tokens         # regera src/styles.css (o `npm run build` já roda antes
   prints em `frontend/e2e-out/`).
 - Lint e testes do front: `npm run lint` e `npm test`. A CI (`.github/workflows/ci.yml`) roda os dois, o build
   e os testes do back em todo pull request e push na `main`.
+- Testes do back: `mvn test` na pasta `backend` (precisa do JDK 21 e do Docker: o teste das migrations sobe um
+  Postgres 17 com Testcontainers).
 
 ## Mudar o texto de uma obra
 
