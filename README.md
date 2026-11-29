@@ -68,9 +68,10 @@ npm run tokens         # regera src/styles.css (o `npm run build` já roda antes
   (sacadas) e a cabeça atrás; acena olhando para a fala com olhos contentes; inclina no erro com olhos
   preocupados. As expressões vêm de deslocar o olho dentro de uma janela que o recorta (só transform). O
   movimento fica em `components.css`, com os tempos `duration-blink`, `duration-search`, `duration-nod`,
-  `easing-loop` e `easing-settle`. Tudo é revelado por pinceladas numa máscara SVG na entrada. Para trocar o render,
-  substitua os .webp e ajuste em `Toninho.tsx` o tamanho, o ponto de giro e os olhos, que vêm do `olhos.json`
-  das camadas), `ToninhoSpeech`
+  `easing-loop` e `easing-settle`. Tudo é revelado por pinceladas numa máscara SVG na entrada. As camadas de
+  origem (PNG do 3D, com `olhos.json`) ficam em `telas/toninho-camadas/`; para gerar os .webp, na pasta
+  `frontend`: `python3 scripts/export-toninho.py` (precisa do Pillow). Se o render mudar, ajuste em
+  `Toninho.tsx` o tamanho, o ponto de giro e os olhos, copiados do `olhos.json`), `ToninhoSpeech`
   (a fala dele: placa sólida com borda em pincelada), `BrushButton`, `CameraButton`, `NarrationIndicator`,
   `NarrationControl`, ícones; `src/design-system/brush/`: as seis pinceladas base em SVG.
   CSS em `src/design-system/components.css` (só `var(--…)` dos tokens).
