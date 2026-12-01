@@ -10,14 +10,15 @@ Especificação completa: [specs.md](specs.md).
 Precisa só do Docker.
 
 ```bash
-docker compose up --build
+./install.sh          # uma vez (e de novo depois de atualizar o código): baixa e constrói tudo
+docker compose up
 ```
 
-1. Espere aparecer `Started ArtIdApplication` no log. A primeira vez demora alguns minutos
-   (build da imagem e geração dos áudios).
+1. Espere aparecer no log o destaque **PRONTO!**, com o link do QR code e o link público.
+   A primeira subida demora um pouco mais (geração dos áudios).
 2. No notebook, abra **http://localhost:8080/qr**. Aparecem o link público (HTTPS) e o QR code.
-3. Escaneie o QR code com o celular e aponte a câmera para uma das obras de `content/targets/`,
-   impressa ou aberta em outra tela.
+3. Escaneie o QR code com o celular e aponte a câmera para uma das obras de `content/targets/`
+   (*Fiori* e *Tetti di Gubbio*, de Antonio Meneghetti), impressa ou aberta em outra tela.
 
 Para desligar: Ctrl+C ou `docker compose down`.
 
@@ -42,14 +43,17 @@ Nas próximas vezes, reaproveita esses arquivos. Só gera de novo quando o texto
 cujo texto mudou. Também dá para gerar na hora, se o `ADMIN_TOKEN` estiver configurado:
 
 ```bash
-curl -X POST -H "X-Admin-Token: dev-token" http://localhost:8080/api/artworks/3/tts
+curl http://localhost:8080/api/artworks            # mostra o id de cada obra
+curl -X POST -H "X-Admin-Token: dev-token" http://localhost:8080/api/artworks/4/tts
 ```
 
 **Nova obra:**
-1. Coloque a imagem em `content/targets/` com o índice na frente do nome (`03-nome.jpg`).
+1. Coloque a imagem em `content/targets/` com o índice na frente do nome (`02-nome.jpg`). Use só a
+   pintura, sem margem nem moldura: o celular reconhece o que está na imagem.
 2. `cd frontend && npm run compile-targets` (gera `public/ar/targets.mind`, ~10 s por imagem).
-3. Crie uma migration `backend/src/main/resources/db/migration/V3__....sql` que insira a obra
-   com o mesmo `target_index`.
+3. Crie uma migration `backend/src/main/resources/db/migration/V4__....sql` que insira a obra
+   com o mesmo `target_index`. A história é lida em voz alta: evite nomes estrangeiros nela
+   (o Piper erra a tônica) e deixe-os no título.
 
 ## Desenvolvimento (com recarga automática)
 
@@ -86,7 +90,7 @@ No notebook, `localhost` já conta como HTTPS, então dá para testar com a webc
 `/preview.html?screen=scan&view=story`. O fundo vem de `content/targets/`. Parâmetros:
 - `view`: `loading`, `searching`, `story`, `lost`, `error-https`, `error-obras`, `error-camera-denied`,
   `error-camera-busy`, `error-camera-missing`, `error-camera-unsupported`, `error-camera`, `error-ar`
-- `art=0|1|2`, `long=1`, `narr=playing|paused|ended|blocked|loading|idle`, `wall=dark`, `freeze=ms`
+- `art=0|1`, `long=1`, `narr=playing|paused|ended|blocked|loading|idle`, `wall=dark`, `freeze=ms`
 
 ## Testes
 
