@@ -27,7 +27,8 @@ Para desligar: Ctrl+C ou `docker compose down`.
 - O link muda toda vez que o sistema sobe. Depois de reiniciar, abra o `/qr` de novo.
 - Enquanto está ligado, qualquer pessoa com o link acessa o site.
 - O celular precisa de internet, mas não da mesma rede do notebook.
-- Configurações opcionais (chave da ElevenLabs, `ADMIN_TOKEN`): `cp .env.example .env` e edite.
+- O `install.sh` cria o `.env` com a senha do banco. Configurações opcionais (chave da ElevenLabs,
+  `ADMIN_TOKEN`): edite o `.env` e rode `docker compose up` de novo.
 
 ### Narração
 
@@ -38,6 +39,9 @@ Nas próximas vezes, reaproveita esses arquivos. Só gera de novo quando o texto
 - Com `ELEVENLABS_API_KEY` no `.env`, a voz é da ElevenLabs.
 
 ## Mudar o conteúdo
+
+**Técnica de uma obra** ("Óleo sobre tela"): coluna `technique`, aparece no painel da história, abaixo
+do artista. Não é narrada.
 
 **Texto de uma obra:** altere `story` no banco e reinicie o back-end. Ele gera de novo só os áudios
 cujo texto mudou. Também dá para gerar na hora, se o `ADMIN_TOKEN` estiver configurado:
