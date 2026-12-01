@@ -24,6 +24,11 @@ class TtsServiceTest {
     }
 
     @Test
+    void vozLeMeneghettiComATonicaCertaSemMudarOTextoDaTela() {
+        assertEquals("Antonio Meneguêti pintou.", TtsService.spoken("Antonio Meneghetti pintou."));
+    }
+
+    @Test
     void processoTravadoEInterrompidoNoLimite() {
         // Antes, a leitura da saída esperava o processo terminar e o limite nunca valia.
         IOException e = assertTimeoutPreemptively(Duration.ofSeconds(5), () -> assertThrows(IOException.class,

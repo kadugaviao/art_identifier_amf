@@ -11,6 +11,7 @@ import java.nio.file.StandardCopyOption;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
@@ -31,6 +32,13 @@ import org.springframework.web.client.RestClient;
 public class TtsService {
     private static final Logger log = LoggerFactory.getLogger(TtsService.class);
     private static final Duration PROCESS_TIMEOUT = Duration.ofMinutes(2);
+    /** Ritmo de narração: um pouco mais devagar e com pausa maior entre as frases (padrão: 1.0 e 0.2 s). */
+    private static final List<String> PIPER_STYLE = List.of("--length_scale", "1.1", "--sentence_silence", "0.45");
+    /**
+     * Grafia só para a voz (a tela mostra o texto original). O eSpeak do Piper põe a tônica de
+     * "Meneghetti" no fim (me-ne-gue-TCHI); "Meneguêti" sai me-ne-GUÊ-ti.
+     */
+    private static final Map<String, String> PRONUNCIATION = Map.of("Meneghetti", "Meneguêti");
 
     private final ArtworkRepository repository;
     private final Path audioDir;
@@ -80,7 +88,8 @@ public class TtsService {
         String name = fileName(artwork);
         try {
             Files.createDirectories(audioDir);
-            byte[] mp3 = elevenLabsKey.isBlank() ? piper(artwork.getStory()) : elevenLabs(artwork.getStory());
+            String text = spoken(artwork.getStory());
+            byte[] mp3 = elevenLabsKey.isBlank() ? piper(text) : elevenLabs(text);
             Path tmp = Files.createTempFile(audioDir, name, ".part");
             Files.write(tmp, mp3);
             Files.move(tmp, audioDir.resolve(name), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
@@ -98,10 +107,20 @@ public class TtsService {
         }
     }
 
-    /** Hash do texto no nome: o navegador pode guardar o arquivo em cache para sempre. */
+    /** O texto como a voz deve ler: com as grafias de PRONUNCIATION. */
+    static String spoken(String story) {
+        for (var e : PRONUNCIATION.entrySet()) story = story.replace(e.getKey(), e.getValue());
+        return story;
+    }
+
+    /**
+     * Hash do texto falado e do ritmo no nome: o navegador pode guardar o arquivo em cache para sempre,
+     * e mudar a grafia ou o ritmo gera o áudio de novo na próxima subida.
+     */
     static String fileName(Artwork artwork) {
         try {
-            byte[] hash = MessageDigest.getInstance("SHA-256").digest(artwork.getStory().getBytes(UTF_8));
+            String input = spoken(artwork.getStory()) + "\n" + String.join(" ", PIPER_STYLE);
+            byte[] hash = MessageDigest.getInstance("SHA-256").digest(input.getBytes(UTF_8));
             return artwork.getSlug() + "-" + HexFormat.of().formatHex(hash, 0, 4) + ".mp3";
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException(e);
@@ -122,7 +141,9 @@ public class TtsService {
         Path wav = Files.createTempFile("tts-", ".wav");
         Path mp3 = Files.createTempFile("tts-", ".mp3");
         try {
-            run(List.of(piperBin, "-m", piperModel, "-f", wav.toString()), text);
+            var command = new ArrayList<>(List.of(piperBin, "-m", piperModel, "-f", wav.toString()));
+            command.addAll(PIPER_STYLE);
+            run(command, text);
             run(List.of("ffmpeg", "-nostdin", "-loglevel", "error", "-y", "-i", wav.toString(),
                     "-ac", "1", "-ar", "44100", "-b:a", "64k", mp3.toString()), null);
             return Files.readAllBytes(mp3);
