@@ -121,6 +121,13 @@ body {
   min-height: 100dvh;
   background: var(--palette-visor);
 }
+/* Na câmera, a mão que segura o celular esbarra na tela: a pinça ampliava a página e cortava o
+   Toninho e o texto. Sem zoom aqui (a história também é narrada); rolar o texto e tocar continuam.
+   Em todos os filhos porque o painel da história rola, e quem rola não herda a restrição. */
+.scan,
+.scan * {
+  touch-action: pan-x pan-y;
+}
 
 /* A história aberta: fala do Toninho embaixo, até 40% da altura; a obra (centro) fica livre. */
 .story {
