@@ -408,6 +408,11 @@
   margin: var(--space-2) 0 0;
   color: var(--color-text-muted);
 }
+.amf-speech__technique {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-style: italic;
+}
 .amf-speech__meta {
   display: flex;
   flex-wrap: wrap;

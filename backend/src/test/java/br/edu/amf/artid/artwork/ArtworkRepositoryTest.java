@@ -30,9 +30,9 @@ class ArtworkRepositoryTest {
     @Test
     void obrasDoSeedNaOrdemDoTargetsMind() {
         assertThat(repository.findAllByOrderByTargetIndex())
-                .extracting(Artwork::getTargetIndex, Artwork::getSlug)
+                .extracting(Artwork::getTargetIndex, Artwork::getSlug, Artwork::getTechnique)
                 .containsExactly(
-                        tuple((short) 0, "fiori"),
-                        tuple((short) 1, "tetti-di-gubbio"));
+                        tuple((short) 0, "fiori", "Acrílica e esmalte sobre tela"),
+                        tuple((short) 1, "tetti-di-gubbio", "Óleo sobre tela"));
     }
 }

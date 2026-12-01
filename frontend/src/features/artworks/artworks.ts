@@ -3,6 +3,7 @@ export type Artwork = {
   targetIndex: number;
   title: string;
   artist: string;
+  technique: string | null;
   story: string;
   audioUrl: string | null;
 };

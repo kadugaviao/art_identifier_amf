@@ -159,6 +159,13 @@ body {
 .story .amf-speech__title {
   padding-right: var(--size-touch);
 }
+/* Celular baixo (≤ 700 px, como 360×640): fechada, a linha da técnica tirava o pouco de história
+   que cabe. Aparece ao abrir. */
+@media (orientation: portrait) and (max-height: 700px) {
+  .story:not(.story--expanded) .amf-speech__technique {
+    display: none;
+  }
+}
 
 /* Recados curtos do Toninho (carregando, procurando, erro). Região live: montada uma vez.
    A obra fora do quadro (.lost) tem botões, então fica fora da região live, no mesmo lugar. */

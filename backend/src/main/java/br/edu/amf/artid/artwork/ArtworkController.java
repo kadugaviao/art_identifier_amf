@@ -19,10 +19,12 @@ import org.springframework.web.server.ResponseStatusException;
 @RequestMapping("/api/artworks")
 public class ArtworkController {
 
-    public record ArtworkDto(long id, int targetIndex, String title, String artist, String story, String audioUrl) {
+    public record ArtworkDto(long id, int targetIndex, String title, String artist, String technique, String story,
+                             String audioUrl) {
         static ArtworkDto of(Artwork a) {
             String url = a.getAudioFile() == null ? null : "/media/audio/" + a.getAudioFile();
-            return new ArtworkDto(a.getId(), a.getTargetIndex(), a.getTitle(), a.getArtist(), a.getStory(), url);
+            return new ArtworkDto(a.getId(), a.getTargetIndex(), a.getTitle(), a.getArtist(), a.getTechnique(), a.getStory(),
+                    url);
         }
     }
 

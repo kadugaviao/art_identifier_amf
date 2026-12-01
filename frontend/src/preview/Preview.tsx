@@ -12,13 +12,14 @@ import type { NarrationStatus } from '../features/narration/narrator';
 import { ERRORS, type ErrorKind } from '../features/scan/errors';
 import ScanOverlay, { type ScanView, type StoryArtwork } from '../features/scan/ScanOverlay';
 
-// Mesmos textos do seed do banco (backend/src/main/resources/db/migration/V3__obras_meneghetti.sql).
+// Mesmos textos do banco (migrations V3__obras_meneghetti.sql e V4__tecnica_da_obra.sql).
 const ARTWORKS: (StoryArtwork & { img: string })[] = [
   {
     id: 1,
     img: '/preview-bg/00-fiori.jpg',
     title: 'Fiori',
     artist: 'Antonio Meneghetti, 2009',
+    technique: 'Acrílica e esmalte sobre tela',
     story:
       'Este pequeno quadro de flores, um dos estilos que Meneghetti gostava muito de pintar, foi feito em 2009 na Galeria de OntoArte, em São Paulo. Ele riscou primeiro os galhos em preto usando os palitos de madeira com que se mexiam as latas de tinta. Depois fez a base do vaso com uma pincelada larga e densa, para sustentar as flores, e tingiu com verde, de forma gestual, misturando um pouco ao preto. As pétalas lilás nasceram dos palitos mergulhados na tinta, que ele deixava escorrer pela tela. Os toques de branco ao redor parecem brilhos saindo do vaso e deixam a composição mais leve. É um princípio da OntoArte: o máximo de sentido com o mínimo de sinal. Quem olha com atenção encontra entre as flores pequenos rostos alegres, uns virados para a direita, outros para a esquerda. No alto, à direita, aparece em violeta a silhueta da cabecinha de um passarinho que parece nos observar. O violeta é uma cor ligada à realeza, à espiritualidade e à transformação. O quadro ficava no escritório de Meneghetti em São Paulo, ao lado da sua mesa de trabalho: um vaso elegante que comunica a alegria das flores e uma natureza que se renova sem parar.',
   },
@@ -27,6 +28,7 @@ const ARTWORKS: (StoryArtwork & { img: string })[] = [
     img: '/preview-bg/01-tetti-di-gubbio.jpg',
     title: 'Tetti di Gubbio',
     artist: 'Antonio Meneghetti, 1965',
+    technique: 'Óleo sobre tela',
     story:
       'Antonio Meneghetti fez essa pintura em uma noite de janeiro, logo depois de a neve parar de cair, quando havia um brilho extraordinário no céu. Estava muito frio e a luminosidade da neve dava vida a uma transparência quase turquesa no céu escuro. Poucas janelas estavam ainda abertas, simbolizando o despertar daqueles que, ao invés de dormirem, estavam fazendo coisas inteligentes por si mesmos, tais como estudando, lendo, meditando e assim por diante. Sobre ela, o próprio Meneghetti contou: “Eu sempre gostei desta pintura porque me lembra das minhas longas noites quando eu fazia pesquisa científica e artística; talvez seja uma imagem que explora aquela dos antigos telhados medievais protegidos pela novidade do branco da neve, mas tais telhados têm um aspecto de modéstia escondida que lembra a introspecção para alcançar os grandes mistérios da vida. Assim, em adição à paisagem, havia essa transparência minha, a qual eu ainda gosto muito hoje e tenho ternura, memórias totalmente ternas ainda hoje.”',
   },

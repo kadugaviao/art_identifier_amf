@@ -17,6 +17,8 @@ public class Artwork {
     private String slug;
     private String title;
     private String artist;
+    /** Ex.: "Óleo sobre tela"; null = não mostra. */
+    private String technique;
     @Column(columnDefinition = "text")
     private String story;
     /** Nome do MP3 em app.audio-dir; null = ainda não gerado. */
@@ -35,6 +37,7 @@ public class Artwork {
     public String getSlug() { return slug; }
     public String getTitle() { return title; }
     public String getArtist() { return artist; }
+    public String getTechnique() { return technique; }
     public String getStory() { return story; }
     public String getAudioFile() { return audioFile; }
     public void setAudioFile(String audioFile) { this.audioFile = audioFile; }

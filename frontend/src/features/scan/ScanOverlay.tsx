@@ -14,7 +14,7 @@ import {
 } from '../../design-system/components';
 import type { NarrationStatus } from '../narration/narrator';
 
-export type StoryArtwork = { id: number; title: string; artist: string; story: string };
+export type StoryArtwork = { id: number; title: string; artist: string; technique?: string | null; story: string };
 
 export type ScanView =
   | { kind: 'loading' }
@@ -136,6 +136,9 @@ export default function ScanOverlay({
           </h2>
           <Traco className="amf-speech__underline" />
           <p className="amf-speech__artist text-caption">{view.artwork.artist}</p>
+          {view.artwork.technique && (
+            <p className="amf-speech__technique text-caption">{view.artwork.technique}</p>
+          )}
           {control && (
             <div className="amf-speech__meta">
               {control}
