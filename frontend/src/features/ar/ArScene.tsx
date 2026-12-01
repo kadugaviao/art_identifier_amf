@@ -31,8 +31,22 @@ function arStyle() {
   };
 }
 
-type MindarSystem = { start(): void; stop(): void; video?: HTMLVideoElement };
+type MindarSystem = { start(): void; stop(): void; video?: HTMLVideoElement; controller?: unknown };
 type SceneEl = HTMLElement & { systems?: Record<string, MindarSystem | undefined> };
+
+// O MindAR só cria o controller depois que a câmera abre. Sem câmera (erro ou fechou antes), o stop()
+// que ele chama quando a cena sai do DOM quebrava e interrompia a limpeza do A-Frame.
+function guardMindarStop() {
+  const proto = (window as unknown as { AFRAME: { systems: Record<string, { prototype: MindarSystem & { guarded?: boolean } }> } })
+    .AFRAME.systems['mindar-image-system'].prototype;
+  if (proto.guarded) return;
+  const stop = proto.stop;
+  proto.stop = function (this: MindarSystem) {
+    if (this.controller) return stop.call(this);
+    (this.video?.srcObject as MediaStream | null | undefined)?.getTracks().forEach((t) => t.stop());
+  };
+  proto.guarded = true;
+}
 
 function el(tag: string, attrs: Record<string, string>, children: HTMLElement[] = []) {
   const e = document.createElement(tag);
@@ -138,6 +152,7 @@ export default function ArScene({ artworks, onReady, onFound, onLost, onError }:
       .then(([targetsSrc, titleSize]) => {
         if (cancelled || !containerRef.current) return;
         registerFitLabel();
+        guardMindarStop();
         scene = buildScene(artworks, titleSize, targetsSrc, {
           onFound: (i) => callbacks.current.onFound(i),
           onLost: (i) => callbacks.current.onLost(i),
