@@ -8,7 +8,11 @@ import com.google.zxing.qrcode.QRCodeWriter;
 import java.time.Duration;
 import java.util.Map;
 import java.util.regex.Pattern;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -21,14 +25,18 @@ import org.springframework.web.client.RestClientException;
 /** Página /qr: URL pública do túnel (lida do cloudflared) e QR code para o celular. */
 @RestController
 public class QrController {
+    private static final Logger log = LoggerFactory.getLogger(QrController.class);
     // Só aceita o formato do Quick Tunnel: evita injetar qualquer coisa no HTML.
     private static final Pattern HOSTNAME = Pattern.compile("[a-z0-9-]+\\.trycloudflare\\.com");
 
     private final String metricsUrl;
+    private final String qrPage;
     private final RestClient http;
 
-    public QrController(@Value("${app.tunnel-metrics-url}") String metricsUrl) {
+    public QrController(@Value("${app.tunnel-metrics-url}") String metricsUrl,
+                        @Value("${app.host-port}") int hostPort) {
         this.metricsUrl = metricsUrl;
+        this.qrPage = "http://localhost:" + hostPort + "/qr";
         var factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(Duration.ofSeconds(2));
         factory.setReadTimeout(Duration.ofSeconds(2));
@@ -44,6 +52,43 @@ public class QrController {
         }
         String url = "https://" + hostname;
         return ResponseEntity.ok(page("<p><a href=\"" + url + "\">" + url + "</a></p>" + svg(url)));
+    }
+
+    /**
+     * Mostra os links num destaque no log (o terminal do docker compose) quando o túnel fica pronto.
+     * Roda depois da geração dos áudios (TtsService tem @Order(0)): "pronto" quer dizer com narração.
+     */
+    @EventListener(ApplicationReadyEvent.class)
+    public void announce() {
+        if (!metricsUrl.isBlank()) startAnnouncer();
+    }
+
+    /** Visível para o teste, que espera a thread terminar. */
+    Thread startAnnouncer() {
+        return Thread.ofVirtual().name("qr-banner").start(() -> {
+            for (int i = 0; i < 60; i++) { // ~2 min: o túnel costuma subir em segundos
+                String hostname = tunnelHostname();
+                if (hostname != null) {
+                    log.info(banner("https://" + hostname));
+                    return;
+                }
+                try {
+                    Thread.sleep(2000);
+                } catch (InterruptedException e) {
+                    return;
+                }
+            }
+            log.warn("O túnel HTTPS ainda não respondeu. Abra {} daqui a pouco.", qrPage);
+        });
+    }
+
+    private String banner(String publicUrl) {
+        String line = "=".repeat(72);
+        return "\n\n" + line + "\n"
+                + "  PRONTO! No notebook, abra o QR code:  " + qrPage + "\n"
+                + "  Link para o celular:                  " + publicUrl + "\n"
+                + "  (o link muda toda vez que o sistema sobe)\n"
+                + line + "\n";
     }
 
     private String tunnelHostname() {

@@ -20,6 +20,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
+import org.springframework.core.annotation.Order;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
@@ -60,6 +61,7 @@ public class TtsService {
 
     /** Na inicialização, gera o áudio das obras sem áudio ou cujo texto mudou. */
     @EventListener(ApplicationReadyEvent.class)
+    @Order(0) // antes do aviso de "pronto" do QrController
     public void generateMissing() {
         for (Artwork artwork : repository.findAllByOrderByTargetIndex()) {
             String expected = fileName(artwork);
