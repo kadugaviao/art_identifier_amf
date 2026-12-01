@@ -28,7 +28,7 @@ class ArtworkControllerSemTokenTest {
 
     @Test
     void recusaQualquerToken() throws Exception {
-        Artwork obra = new Artwork("o-grito", "Texto");
+        Artwork obra = new Artwork("fiori", "Texto");
         ReflectionTestUtils.setField(obra, "id", 1L);
         when(repository.findById(1L)).thenReturn(Optional.of(obra));
         for (String token : new String[] {"", "segredo"}) {

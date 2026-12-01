@@ -45,9 +45,9 @@ Regras mínimas:
 - Câmera pedida em HD (1280×720, foco contínuo); sem isso o navegador entrega ~640×480.
 
 ## 3. Conteúdo
-- 3 obras em domínio público: **A Grande Onda de Kanagawa** (Hokusai),
-  **A Noite Estrelada** (Van Gogh), **O Grito** (Munch).
-- Um texto curto por obra (~80–100 palavras), usado na tela e na narração.
+- 2 obras de Antonio Meneghetti: **Fiori** (2009) e **Tetti di Gubbio** (1965). As três obras de
+  teste do protótipo (Hokusai, Van Gogh, Munch) saíram na migration V3.
+- Um texto por obra (~180–200 palavras), usado na tela e na narração.
 - Teste feito apontando para a obra impressa ou na tela de um notebook.
 
 ## 4. Reconhecimento (MindAR + A-Frame)
@@ -68,11 +68,10 @@ Regras mínimas:
   `OfflineCompiler` que já vem no pacote `mind-ar` (~10 s por imagem, em CPU).
   No Node 24 é preciso `"overrides": { "canvas": "^3.2.0" }` no `package.json`
   (o `canvas` 2.x exigido pelo mind-ar não instala no Node 24).
-  Arquivos-fonte nomeados com o índice (`00-grande-onda.jpg`, `01-...`) e compilados
+  Arquivos-fonte nomeados com o índice (`00-fiori.jpg`, `01-...`) e compilados
   nessa ordem.
-- O `targetIndex` (posição da imagem no `.mind`: 0, 1, 2) fica **numa coluna do banco**,
-  junto com a obra. É a forma mais simples: um único lugar define "índice 0 = A Grande
-  Onda", sem tabela de mapeamento duplicada no front.
+- O `targetIndex` (posição da imagem no `.mind`: 0, 1, ...) fica **numa coluna do banco**,
+  junto com a obra. É a forma mais simples: um único lugar define "índice 0 = Fiori", sem tabela de mapeamento duplicada no front.
 
 ## 5. Narração
 - Gerada previamente via TTS, um arquivo por obra.
@@ -127,9 +126,9 @@ CREATE TABLE artwork (
 | GET | `/actuator/health` | Health check |
 
 ```json
-[{ "id": 1, "targetIndex": 0, "title": "A Grande Onda de Kanagawa",
-   "artist": "Katsushika Hokusai, c. 1831", "story": "...",
-   "audioUrl": "/media/audio/grande-onda-220c752d.mp3" }]
+[{ "id": 4, "targetIndex": 0, "title": "Fiori",
+   "artist": "Antonio Meneghetti, 2009", "story": "...",
+   "audioUrl": "/media/audio/fiori-1a2b3c4d.mp3" }]
 ```
 - O nome do MP3 leva os 8 primeiros hex do SHA-256 do texto: cache imutável no
   navegador, e na inicialização o back-end regera sozinho o áudio de obras cujo texto

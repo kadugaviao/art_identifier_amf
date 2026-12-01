@@ -32,8 +32,7 @@ class ArtworkRepositoryTest {
         assertThat(repository.findAllByOrderByTargetIndex())
                 .extracting(Artwork::getTargetIndex, Artwork::getSlug)
                 .containsExactly(
-                        tuple((short) 0, "grande-onda"),
-                        tuple((short) 1, "noite-estrelada"),
-                        tuple((short) 2, "o-grito"));
+                        tuple((short) 0, "fiori"),
+                        tuple((short) 1, "tetti-di-gubbio"));
     }
 }

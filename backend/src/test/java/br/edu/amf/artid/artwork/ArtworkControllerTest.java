@@ -52,15 +52,15 @@ class ArtworkControllerTest {
 
     @Test
     void tokenCertoRegeraOAudio() throws Exception {
-        Artwork obra = new Artwork("o-grito", "Texto");
+        Artwork obra = new Artwork("fiori", "Texto");
         ReflectionTestUtils.setField(obra, "id", 1L);
         when(repository.findById(1L)).thenReturn(Optional.of(obra));
         when(tts.generate(obra)).thenAnswer(inv -> {
-            obra.setAudioFile("o-grito-abc.mp3");
+            obra.setAudioFile("fiori-abc.mp3");
             return obra;
         });
         mvc.perform(post("/api/artworks/1/tts").header("X-Admin-Token", "segredo"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.audioUrl").value("/media/audio/o-grito-abc.mp3"));
+                .andExpect(jsonPath("$.audioUrl").value("/media/audio/fiori-abc.mp3"));
     }
 }

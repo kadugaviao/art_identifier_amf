@@ -3,7 +3,7 @@
 // /preview.html?screen=scan&view=loading|searching|story|lost|error-<tipo>
 //   erros: error-https, error-obras, error-camera-denied, error-camera-busy, error-camera-missing,
 //          error-camera-unsupported, error-camera, error-ar
-//   &art=0|1|2  &long=1 (história longa)  &narr=playing|paused|ended|blocked|loading|idle
+//   &art=0|1  &long=1 (história longa)  &narr=playing|paused|ended|blocked|loading|idle
 //   &scroll=px  &wall=light|dark
 // &freeze=ms congela todas as animações nesse instante (para os quadros da animação).
 import { useEffect, useLayoutEffect, useState } from 'react';
@@ -12,31 +12,23 @@ import type { NarrationStatus } from '../features/narration/narrator';
 import { ERRORS, type ErrorKind } from '../features/scan/errors';
 import ScanOverlay, { type ScanView, type StoryArtwork } from '../features/scan/ScanOverlay';
 
-// Mesmos textos do seed do banco (backend/src/main/resources/db/migration/V2__seed_artworks.sql).
+// Mesmos textos do seed do banco (backend/src/main/resources/db/migration/V3__obras_meneghetti.sql).
 const ARTWORKS: (StoryArtwork & { img: string })[] = [
   {
     id: 1,
-    img: '/preview-bg/00-grande-onda.jpg',
-    title: 'A Grande Onda de Kanagawa',
-    artist: 'Katsushika Hokusai, c. 1831',
+    img: '/preview-bg/00-fiori.jpg',
+    title: 'Fiori',
+    artist: 'Antonio Meneghetti, 2009',
     story:
-      'A Grande Onda de Kanagawa é uma xilogravura do artista japonês Katsushika Hokusai, criada por volta de 1831. Ela faz parte da série Trinta e Seis Vistas do Monte Fuji. Repare no monte, pequeno ao fundo, quase engolido pela onda gigante que ameaça três barcos de pescadores. Hokusai tinha cerca de setenta anos quando a fez. Por ser uma gravura, milhares de cópias foram impressas e vendidas a preço baixo no Japão. Quando chegou à Europa, no século dezenove, influenciou artistas como Monet e Van Gogh. Hoje é uma das imagens mais reproduzidas do mundo.',
+      'Este pequeno quadro de flores, um dos estilos que Meneghetti gostava muito de pintar, foi feito em 2009 na Galeria de OntoArte, em São Paulo. Ele riscou primeiro os galhos em preto usando os palitos de madeira com que se mexiam as latas de tinta. Depois fez a base do vaso com uma pincelada larga e densa, para sustentar as flores, e tingiu com verde, de forma gestual, misturando um pouco ao preto. As pétalas lilás nasceram dos palitos mergulhados na tinta, que ele deixava escorrer pela tela. Os toques de branco ao redor parecem brilhos saindo do vaso e deixam a composição mais leve. É um princípio da OntoArte: o máximo de sentido com o mínimo de sinal. Quem olha com atenção encontra entre as flores pequenos rostos alegres, uns virados para a direita, outros para a esquerda. No alto, à direita, aparece em violeta a silhueta da cabecinha de um passarinho que parece nos observar. O violeta é uma cor ligada à realeza, à espiritualidade e à transformação. O quadro ficava no escritório de Meneghetti em São Paulo, ao lado da sua mesa de trabalho: um vaso elegante que comunica a alegria das flores e uma natureza que se renova sem parar.',
   },
   {
     id: 2,
-    img: '/preview-bg/01-noite-estrelada.jpg',
-    title: 'A Noite Estrelada',
-    artist: 'Vincent van Gogh, 1889',
+    img: '/preview-bg/01-tetti-di-gubbio.jpg',
+    title: 'Tetti di Gubbio',
+    artist: 'Antonio Meneghetti, 1965',
     story:
-      'A Noite Estrelada foi pintada pelo holandês Vincent van Gogh em junho de 1889, quando ele estava internado num asilo em Saint-Rémy-de-Provence, no sul da França. A paisagem vem da vista da janela do seu quarto, mas a vila e o cipreste foram acrescentados de memória e imaginação. Repare nas pinceladas em espiral, que dão movimento ao céu, e no cipreste escuro, que parece uma chama ligando a terra ao céu. Van Gogh não considerava este quadro um dos seus melhores. Hoje ele está no Museu de Arte Moderna de Nova York.',
-  },
-  {
-    id: 3,
-    img: '/preview-bg/02-o-grito.jpg',
-    title: 'O Grito',
-    artist: 'Edvard Munch, 1893',
-    story:
-      'O Grito é a obra mais conhecida do norueguês Edvard Munch. Esta versão, pintada em 1893 com óleo, têmpera e pastel sobre papelão, está no Museu Nacional da Noruega, em Oslo. Munch contou que caminhava ao pôr do sol quando o céu ficou vermelho como sangue, e ele sentiu um grito infinito atravessando a natureza. Repare que a figura não está gritando: ela tapa os ouvidos para não ouvir esse grito. As linhas ondulantes do céu e da paisagem parecem vibrar com a mesma angústia. Munch fez várias versões da cena, em pintura e em gravura.',
+      'Antonio Meneghetti fez essa pintura em uma noite de janeiro, logo depois de a neve parar de cair, quando havia um brilho extraordinário no céu. Estava muito frio e a luminosidade da neve dava vida a uma transparência quase turquesa no céu escuro. Poucas janelas estavam ainda abertas, simbolizando o despertar daqueles que, ao invés de dormirem, estavam fazendo coisas inteligentes por si mesmos, tais como estudando, lendo, meditando e assim por diante. Sobre ela, o próprio Meneghetti contou: “Eu sempre gostei desta pintura porque me lembra das minhas longas noites quando eu fazia pesquisa científica e artística; talvez seja uma imagem que explora aquela dos antigos telhados medievais protegidos pela novidade do branco da neve, mas tais telhados têm um aspecto de modéstia escondida que lembra a introspecção para alcançar os grandes mistérios da vida. Assim, em adição à paisagem, havia essa transparência minha, a qual eu ainda gosto muito hoje e tenho ternura, memórias totalmente ternas ainda hoje.”',
   },
 ];
 

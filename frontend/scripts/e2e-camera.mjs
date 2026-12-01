@@ -10,17 +10,17 @@ const dir = 'e2e-out';
 const only = process.argv[2];
 mkdirSync(dir, { recursive: true });
 
-// Vídeos da câmera falsa: a Grande Onda parada, e a sequência obra → parede → outra obra → parede (em loop).
+// Vídeos da câmera falsa: a Fiori parada, e a sequência obra → parede → outra obra → parede (em loop).
 const T = '../content/targets';
 const V = 'scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2:color=0xe8e4dc,setsar=1';
 const ffmpeg = (...args) => execFileSync('ffmpeg', ['-loglevel', 'error', '-y', ...args]);
-if (!existsSync(`${dir}/onda.mjpeg`)) ffmpeg('-loop', '1', '-t', '3', '-i', `${T}/00-grande-onda.jpg`, '-vf', V, '-r', '15', `${dir}/onda.mjpeg`);
-if (!existsSync(`${dir}/sequencia.mjpeg`))
+if (!existsSync(`${dir}/fiori.mjpeg`)) ffmpeg('-loop', '1', '-t', '3', '-i', `${T}/00-fiori.jpg`, '-vf', V, '-r', '15', `${dir}/fiori.mjpeg`);
+if (!existsSync(`${dir}/sequencia-fiori-tetti.mjpeg`))
   ffmpeg(
     '-f', 'lavfi', '-i', 'color=c=0xe8e4dc:s=1280x720:r=15:d=6', '-f', 'lavfi', '-i', 'color=c=0xe8e4dc:s=1280x720:r=15:d=1',
-    '-loop', '1', '-t', '8', '-i', `${T}/00-grande-onda.jpg`, '-loop', '1', '-t', '8', '-i', `${T}/01-noite-estrelada.jpg`,
+    '-loop', '1', '-t', '8', '-i', `${T}/00-fiori.jpg`, '-loop', '1', '-t', '8', '-i', `${T}/01-tetti-di-gubbio.jpg`,
     '-filter_complex', `[2]${V}[a];[3]${V}[b];[0]setsar=1[g];[1]setsar=1[h];[a][g][b][h]concat=n=4:v=1[o]`,
-    '-map', '[o]', '-r', '15', '-c:v', 'mjpeg', '-q:v', '3', `${dir}/sequencia.mjpeg`,
+    '-map', '[o]', '-r', '15', '-c:v', 'mjpeg', '-q:v', '3', `${dir}/sequencia-fiori-tetti.mjpeg`,
   );
 
 const APP = 'http://localhost:5173/';
@@ -43,11 +43,11 @@ async function open({ args, viewport = { width: 390, height: 844 }, init, permis
 const narrButton = (page) => page.locator('.amf-narr[data-state]').first();
 
 async function ar(name, viewport) {
-  const { browser, page } = await open({ args: [...gl, ...cam('onda.mjpeg')], viewport });
+  const { browser, page } = await open({ args: [...gl, ...cam('fiori.mjpeg')], viewport });
   await page.locator('.story').waitFor({ timeout: 45000 });
   await page.waitForTimeout(2500); // narração começa, rótulo assenta
   await page.screenshot({ path: `${dir}/ar-${name}.png` });
-  check(`RA ${name}: obra reconhecida`, (await page.locator('#story-title').textContent()) === 'A Grande Onda de Kanagawa');
+  check(`RA ${name}: obra reconhecida`, (await page.locator('#story-title').textContent()) === 'Fiori');
   check(`RA ${name}: narração tocando`, (await narrButton(page).getAttribute('data-state')) === 'playing');
   await browser.close();
 }
@@ -65,7 +65,7 @@ async function blocked() {
       return play.call(this);
     };
   };
-  const { browser, page } = await open({ args: [...gl, ...cam('onda.mjpeg')], init });
+  const { browser, page } = await open({ args: [...gl, ...cam('fiori.mjpeg')], init });
   await page.locator('.story').waitFor({ timeout: 45000 });
   await page.waitForTimeout(1500);
   const btn = narrButton(page);
@@ -84,20 +84,20 @@ async function blocked() {
 }
 
 async function sequence() {
-  const { browser, page } = await open({ args: [...gl, ...cam('sequencia.mjpeg')] });
+  const { browser, page } = await open({ args: [...gl, ...cam('sequencia-fiori-tetti.mjpeg')] });
   await page.locator('.story').waitFor({ timeout: 45000 });
-  check('sequência: reconhece a primeira', (await page.locator('#story-title').textContent()) === 'A Grande Onda de Kanagawa');
+  check('sequência: reconhece a primeira', (await page.locator('#story-title').textContent()) === 'Fiori');
   await page.locator('.lost').waitFor({ timeout: 20000 });
   await page.waitForTimeout(600);
   await page.screenshot({ path: `${dir}/lost.png` });
-  check('fora do quadro: título visível', (await page.locator('#lost-title').textContent()) === 'A Grande Onda de Kanagawa');
+  check('fora do quadro: título visível', (await page.locator('#lost-title').textContent()) === 'Fiori');
   check('fora do quadro: controle visível', await narrButton(page).isVisible());
   await page.getByRole('button', { name: 'Ler a história' }).click();
   await page.locator('.story').waitFor();
   check('ler a história: abre o texto', await page.locator('.story .amf-speech__body').isVisible());
   check('ler a história: foco no texto', await page.evaluate(() => document.activeElement?.classList.contains('amf-speech__body')));
   await page.screenshot({ path: `${dir}/ler-historia.png` });
-  await page.waitForFunction(() => document.querySelector('#story-title')?.textContent === 'A Noite Estrelada', null, { timeout: 30000 });
+  await page.waitForFunction(() => document.querySelector('#story-title')?.textContent === 'Tetti di Gubbio', null, { timeout: 30000 });
   await page.waitForTimeout(150);
   await page.screenshot({ path: `${dir}/troca-150ms.png` });
   await page.waitForTimeout(1500);
@@ -108,7 +108,7 @@ async function sequence() {
 
 // Aberta pelo botão, a história não recolhe quando a obra sai do quadro; outra obra volta ao painel baixo.
 async function expanded() {
-  const { browser, page } = await open({ args: [...gl, ...cam('sequencia.mjpeg')] });
+  const { browser, page } = await open({ args: [...gl, ...cam('sequencia-fiori-tetti.mjpeg')] });
   await page.locator('.story').waitFor({ timeout: 45000 });
   await page.getByRole('button', { name: 'Abrir a história inteira' }).click();
   await page.evaluate(() => {
@@ -116,7 +116,7 @@ async function expanded() {
     new MutationObserver(() => { if (document.querySelector('.lost')) window.__lostShown = true; })
       .observe(document.body, { childList: true, subtree: true });
   });
-  await page.waitForFunction(() => document.querySelector('#story-title')?.textContent === 'A Noite Estrelada', null, { timeout: 45000 });
+  await page.waitForFunction(() => document.querySelector('#story-title')?.textContent === 'Tetti di Gubbio', null, { timeout: 45000 });
   check('aberta: não recolhe com a obra fora do quadro', !(await page.evaluate(() => window.__lostShown)));
   check('aberta: outra obra volta ao painel baixo', !(await page.locator('.story--expanded').count()));
   await browser.close();
@@ -138,10 +138,10 @@ const tests = {
     // sem a flag de aceitar a permissão: o Chrome automatizado nega
     await cameraError('negada', { args: [...gl, '--use-fake-device-for-media-stream'] }, 'permissão');
     // o Chrome automatizado sempre tem uma câmera falsa: simula o aparelho sem câmera
-    await cameraError('sem-camera', { args: [...gl, ...cam('onda.mjpeg')], init: () => {
+    await cameraError('sem-camera', { args: [...gl, ...cam('fiori.mjpeg')], init: () => {
       navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('sem câmera no teste', 'NotFoundError'));
     } }, 'Não encontrei');
-    await cameraError('ocupada', { args: [...gl, ...cam('onda.mjpeg')], init: () => {
+    await cameraError('ocupada', { args: [...gl, ...cam('fiori.mjpeg')], init: () => {
       navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('ocupada no teste', 'NotReadableError'));
     } }, 'Outro app');
     await cameraError('sem-suporte', { args: gl, init: () => { delete Object.getPrototypeOf(navigator.mediaDevices).getUserMedia; } }, 'navegador');
