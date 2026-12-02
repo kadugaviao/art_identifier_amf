@@ -16,6 +16,15 @@ export default function App() {
     preloadAr();
     preloadToninho('tres-quartos');
     import('./pages/ScanPage');
+    // Com a tela inicial já parada (fontes até 1 s + pintura ~2,5 s), executa A-Frame/MindAR: ~1 s de CPU num celular
+    // médio que antes só rodava depois do toque, com o "Carregando…" na tela. Tocou antes: a câmera espera
+    // a mesma carga (loadArScripts roda uma vez só).
+    const idle = window.requestIdleCallback ?? ((cb: () => void) => setTimeout(cb, 0)); // Safari não tem
+    const timer = setTimeout(
+      () => idle(() => import('./features/ar/loadArScripts').then((m) => m.loadArScripts()).catch(() => {})),
+      3500,
+    );
+    return () => clearTimeout(timer);
   }, []);
 
   function openCamera() {

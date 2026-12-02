@@ -1,7 +1,7 @@
 // Teste do app real com câmera falsa (Chrome instalado + playwright-core): RA, narração (inclusive bloqueada
 // como no iPhone), obra fora do quadro, "Ler a história", troca de obra e os erros de câmera.
 // Precisa do back e do front rodando: `docker compose up -d --wait db app` e `npm run dev`.
-// Uso: npm run e2e [-- ar|blocked|sequence|errors]   (prints e vídeos da câmera falsa ficam em e2e-out/)
+// Uso: npm run e2e [-- ar|preloaded|blocked|sequence|expanded|errors]   (prints e vídeos da câmera falsa ficam em e2e-out/)
 import { chromium } from 'playwright-core';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync } from 'node:fs';
@@ -30,13 +30,14 @@ const log = (...a) => console.log(...a);
 const results = [];
 const check = (name, ok, extra = '') => { results.push([name, ok]); log(ok ? 'OK  ' : 'FALHOU', name, extra); };
 
-async function open({ args, viewport = { width: 390, height: 844 }, init, permissions }) {
+async function open({ args, viewport = { width: 390, height: 844 }, init, permissions, beforeTap }) {
   const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args });
   const ctx = await browser.newContext({ viewport, deviceScaleFactor: 2, permissions });
   if (init) await ctx.addInitScript(init);
   const page = await ctx.newPage();
   page.on('pageerror', (e) => log('  erro na página:', e.message));
   await page.goto(APP);
+  if (beforeTap) await beforeTap(page);
   await page.getByRole('button', { name: 'Começar visita' }).click();
   return { browser, page };
 }
@@ -138,9 +139,22 @@ async function cameraError(name, opts, expected) {
   await browser.close();
 }
 
+// Quem fica na tela inicial encontra a RA já executada (adiantada com a tela parada) ao tocar.
+async function preloaded() {
+  const { browser, page } = await open({ args: [...gl, ...cam('fiori.mjpeg')], beforeTap: async (p) => {
+    await p.waitForFunction(() => window.AFRAME && window.MINDAR, null, { timeout: 20000 }).catch(() => {});
+    check('pré-carga: RA executada na tela inicial', await p.evaluate(() => !!(window.AFRAME && window.MINDAR)));
+    check('pré-carga: tela inicial intacta', await p.getByRole('button', { name: 'Começar visita' }).isVisible() &&
+      (await p.locator('a-scene').count()) === 0);
+  } });
+  await page.locator('.story').waitFor({ timeout: 45000 });
+  check('pré-carga: obra reconhecida', (await page.locator('#story-title').textContent()) === 'Fiori');
+  await browser.close();
+}
+
 const tests = {
   ar: async () => { await ar('em-pe', { width: 390, height: 844 }); await ar('deitado', { width: 844, height: 390 }); },
-  blocked, sequence, expanded,
+  preloaded, blocked, sequence, expanded,
   errors: async () => {
     // sem a flag de aceitar a permissão: o Chrome automatizado nega
     await cameraError('negada', { args: [...gl, '--use-fake-device-for-media-stream'] }, 'permissão');
