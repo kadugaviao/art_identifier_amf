@@ -87,15 +87,21 @@ async function sequence() {
   const { browser, page } = await open({ args: [...gl, ...cam('sequencia-fiori-tetti.mjpeg')] });
   await page.locator('.story').waitFor({ timeout: 45000 });
   check('sequência: reconhece a primeira', (await page.locator('#story-title').textContent()) === 'Fiori');
+  // Painel grande e compacto da mesma obra são o mesmo elemento (mesma key): a pintura não se repete quando a
+  // câmera perde e reencontra a obra. Outra obra cria um painel novo, pintado de novo.
+  await page.evaluate(() => (document.querySelector('.amf-speech--story').dataset.e2e = 'fiori'));
+  const samePanel = () => page.evaluate(() => document.querySelector('section.amf-speech')?.dataset.e2e === 'fiori');
   await page.locator('.lost').waitFor({ timeout: 20000 });
   await page.waitForTimeout(600);
   await page.screenshot({ path: `${dir}/lost.png` });
   check('fora do quadro: título visível', (await page.locator('#lost-title').textContent()) === 'Fiori');
   check('fora do quadro: controle visível', await narrButton(page).isVisible());
+  check('pintura: a mesma obra fora do quadro não repinta', await samePanel());
   await page.getByRole('button', { name: 'Ler a história' }).click();
   await page.locator('.story').waitFor();
   check('ler a história: abre o texto', await page.locator('.story .amf-speech__body').isVisible());
   check('ler a história: foco no texto', await page.evaluate(() => document.activeElement?.classList.contains('amf-speech__body')));
+  check('pintura: a mesma obra de volta não repinta', await samePanel());
   await page.screenshot({ path: `${dir}/ler-historia.png` });
   await page.waitForFunction(() => document.querySelector('#story-title')?.textContent === 'Tetti di Gubbio', null, { timeout: 30000 });
   await page.waitForTimeout(150);
@@ -103,6 +109,7 @@ async function sequence() {
   await page.waitForTimeout(1500);
   await page.screenshot({ path: `${dir}/troca-depois.png` });
   check('troca: outra obra e outra narração', (await narrButton(page).getAttribute('data-state')) !== 'idle');
+  check('pintura: outra obra é pintada', !(await samePanel()) && (await page.locator('.story.amf-speech--paint').count()) === 1);
   await browser.close();
 }
 

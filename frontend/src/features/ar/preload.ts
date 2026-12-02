@@ -9,7 +9,9 @@ let targets: Promise<string> | null = null;
  * depois que a câmera abre, e o carregamento fica vários segundos na tela.
  */
 export function targetsUrl(): Promise<string> {
-  targets ??= fetch('/ar/targets.mind')
+  // no-cache: o servidor guarda o arquivo por 1 dia sob o mesmo nome; assim o navegador pergunta se mudou
+  // (resposta 304 quando não mudou), e obras novas são reconhecidas sem esperar o cache vencer.
+  targets ??= fetch('/ar/targets.mind', { cache: 'no-cache' })
     .then((r) => {
       if (!r.ok) throw new Error(`targets.mind: HTTP ${r.status}`);
       return r.blob();
