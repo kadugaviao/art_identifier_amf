@@ -116,7 +116,7 @@ public class QrController {
 
     private static String page(String body) {
         return "<!doctype html><html lang=\"pt-BR\"><meta charset=\"utf-8\">"
-                + "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>QR code — Obras AMF</title>"
+                + "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>QR code — OntoArte</title>"
                 + "<body style=\"font-family:system-ui;text-align:center;padding:24px\">"
                 + "<h1>Aponte a câmera do celular</h1>" + body + "</body></html>";
     }

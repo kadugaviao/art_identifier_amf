@@ -1,4 +1,4 @@
-// Componentes do design system Museu AMF (Toninho).
+// Componentes do design system OntoArte (Toninho).
 export { BrushButton } from './BrushButton';
 export { CameraButton } from './CameraButton';
 export { NarrationControl, type NarrationState } from './NarrationControl';

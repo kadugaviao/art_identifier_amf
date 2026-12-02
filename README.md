@@ -1,4 +1,4 @@
-# Identificação de obras — Museu AMF (protótipo)
+# Identificação de obras — OntoArte (protótipo)
 
 O visitante aponta a câmera do celular para uma obra. O site reconhece a obra, mostra o título
 em realidade aumentada e o Toninho conta a história dela, com narração por voz.

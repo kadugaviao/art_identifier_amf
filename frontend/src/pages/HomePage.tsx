@@ -30,7 +30,7 @@ export default function HomePage({ onOpenCamera }: Props) {
         </div>
       </div>
       <div className="home__text">
-        <h1 className="home__title text-display">Museu AMF</h1>
+        <h1 className="home__title text-display">OntoArte</h1>
         <p className="home__lead text-lead">O Toninho conta a história de cada obra.</p>
         <BrushButton className="home__start" onClick={onOpenCamera}>
           Começar visita
