@@ -2,7 +2,8 @@
 // chapéu) por cima e os olhos dentro da cabeça. Mesmo personagem nas duas telas, só muda o tamanho.
 // As camadas são HTML, e não SVG, porque só assim o Safari anima transform na GPU; na câmera a thread
 // principal está ocupada com o MindAR, e uma animação SVG ali engasga.
-// Entrada (paint): o Toninho é "pintado" por pinceladas largas numa máscara SVG; a máscara sai no fim.
+// Entrada (paint): o Toninho é "pintado" por pinceladas numa máscara SVG, só depois que as camadas carregaram
+// (no celular elas chegam depois da página); a máscara sai no fim e os olhos acendem.
 // Poses: idle respira e pisca, searching olha de um lado ao outro, speaking acena olhando para a fala,
 // alert inclina a cabeça com os olhos menores. O movimento fica todo no components.css.
 import { useEffect, useId, useRef, useState, type CSSProperties, type RefObject } from 'react';
@@ -54,7 +55,20 @@ type Props = {
   className?: string;
 };
 
-const ROWS = 6;
+// Pinceladas da entrada, na caixa 0..1: [caminho, largura (fração da altura), início, duração] (frações de
+// --duration-paint). Ondas alternando o sentido, de cima para baixo, um começando antes de o outro acabar;
+// a última é um gesto diagonal largo que fecha as frestas. Cada uma leva fiapos (cerdas) nas bordas.
+const STROKES: [number[], number, number, number][] = [
+  [[-0.08, 0.1, 0.3, 0.01, 0.7, 0.17, 1.08, 0.06], 0.17, 0, 0.24],
+  [[1.08, 0.24, 0.7, 0.16, 0.32, 0.31, -0.08, 0.22], 0.17, 0.08, 0.24],
+  [[-0.08, 0.37, 0.35, 0.3, 0.66, 0.45, 1.08, 0.35], 0.18, 0.16, 0.24],
+  [[1.08, 0.51, 0.62, 0.44, 0.36, 0.57, -0.08, 0.48], 0.17, 0.24, 0.24],
+  [[0.12, 0.64, 0.4, 0.57, 0.62, 0.71, 0.94, 0.63], 0.15, 0.32, 0.22],
+  [[-0.08, 0.79, 0.35, 0.72, 0.66, 0.87, 1.08, 0.77], 0.18, 0.4, 0.24],
+  [[1.08, 0.93, 0.62, 0.86, 0.36, 0.99, -0.08, 0.94], 0.17, 0.48, 0.24],
+  [[0.1, 0.02, 0.34, 0.38, 0.62, 0.62, 0.9, 1.02], 0.3, 0.56, 0.3],
+];
+const BRISTLES = [-0.62, -0.5, 0.5, 0.62]; // deslocamento das cerdas, em larguras da pincelada
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const pct = (v: number, of: number) => `${(v / of) * 100}%`;
 
@@ -95,25 +109,66 @@ export function Toninho({ pose = 'idle', view = 'frente', flip = false, paint = 
   const { head, body, w, h, pivot, eyes } = VIEWS[view];
   // A máscara só existe durante a entrada; depois sai, para nada além de transform ser animado.
   const [painting, setPainting] = useState(() => paint && !reducedMotion());
+  // As pinceladas esperam as camadas: pintar antes mostraria só o fim da pintura (o resto, sobre o vazio).
+  const [loaded, setLoaded] = useState(false);
+  const [woke, setWoke] = useState(false);
+  const bodyRef = useRef<HTMLImageElement>(null);
+  const headRef = useRef<HTMLImageElement>(null);
   useBlink(ref, pose !== 'alert');
-  // Rede de segurança: se o navegador não animar a máscara nem avisar o fim (Safari), tira a máscara assim mesmo.
   useEffect(() => {
-    if (!painting || !ref.current) return;
-    const ms = parseFloat(getComputedStyle(ref.current).getPropertyValue('--duration-paint')) || 1600;
-    const timer = window.setTimeout(() => setPainting(false), ms + 400);
-    return () => clearTimeout(timer);
+    if (!painting) return;
+    let alive = true;
+    const decoded = [bodyRef.current, headRef.current].map((img) => img?.decode().catch(() => undefined));
+    Promise.all(decoded).then(() => alive && setLoaded(true));
+    return () => {
+      alive = false;
+    };
   }, [painting]);
+  // Rede de segurança: se o navegador não animar a máscara nem avisar o fim (Safari), tira a máscara assim mesmo.
+  // A folga cobre a espera da tela inicial pelas fontes (até 1 s), em que a pintura fica parada.
+  useEffect(() => {
+    if (!painting || !loaded || !ref.current) return;
+    const ms = parseFloat(getComputedStyle(ref.current).getPropertyValue('--duration-paint')) || 1800;
+    const timer = window.setTimeout(() => finish(), ms + 1500);
+    return () => clearTimeout(timer);
+  }, [painting, loaded]);
+  const finish = () => {
+    setPainting(false);
+    setWoke(true);
+  };
 
-  const classes = ['toninho', `toninho--${pose}`, flip && 'toninho--flip', painting && 'toninho--paint', className]
+  const classes = [
+    'toninho',
+    `toninho--${pose}`,
+    flip && 'toninho--flip',
+    painting && 'toninho--paint',
+    painting && loaded && 'toninho--painting',
+    woke && 'toninho--wake',
+    className,
+  ]
     .filter(Boolean)
     .join(' ');
 
-  // Seis pinceladas largas, alternando o sentido, levemente tortas: cada uma revela uma faixa do Toninho.
-  const band = h / ROWS;
-  const strokes = Array.from({ length: ROWS }, (_, i) => {
-    const y = band * (i + 0.5);
-    const [x0, x1] = i % 2 ? [w * 1.05, -w * 0.05] : [-w * 0.05, w * 1.05];
-    return `M${x0} ${y + band * 0.18}C${w * 0.35} ${y - band * 0.25} ${w * 0.65} ${y + band * 0.25} ${x1} ${y - band * 0.12}`;
+  const strokes = STROKES.flatMap(([c, width, at, len], i) => {
+    const [x0, y0, x1, y1, x2, y2, x3, y3] = c;
+    const sw = width * h;
+    // a direção média da pincelada dá a perpendicular onde as cerdas se afastam do centro
+    const dx = (x3 - x0) * w;
+    const dy = (y3 - y0) * h;
+    const n = Math.hypot(dx, dy);
+    const [px, py] = [-dy / n, dx / n];
+    const path = (o: number) => {
+      const [ox, oy] = [px * sw * o, py * sw * o];
+      return `M${x0 * w + ox} ${y0 * h + oy}C${x1 * w + ox} ${y1 * h + oy} ${x2 * w + ox} ${y2 * h + oy} ${x3 * w + ox} ${y3 * h + oy}`;
+    };
+    // cerdas: finas, um pouco atrasadas ou adiantadas e de comprimentos diferentes, como tinta seca na borda
+    const bristles = BRISTLES.map((o, j) => ({
+      d: path(o),
+      width: sw * (0.1 + 0.04 * ((i + j) % 3)),
+      at: at + 0.02 * ((i * 3 + j) % 4),
+      len: len * (0.8 + 0.1 * ((i + 2 * j) % 4)),
+    }));
+    return [{ d: path(0), width: sw, at, len }, ...bristles];
   });
   const mask = painting ? `url(#${id})` : undefined;
 
@@ -122,30 +177,37 @@ export function Toninho({ pose = 'idle', view = 'frente', flip = false, paint = 
       {painting && (
         <svg className="toninho__mask" width="0" height="0" focusable="false">
           <mask id={id} maskContentUnits="objectBoundingBox">
+            {/* borda de pincel seco: um ruído desloca as bordas das pinceladas (só durante a entrada) */}
+            <filter id={`${id}-dry`} x="-10%" y="-10%" width="120%" height="120%" primitiveUnits="userSpaceOnUse">
+              <feTurbulence type="fractalNoise" baseFrequency="0.04 0.16" numOctaves={2} seed={7} />
+              <feDisplacementMap in="SourceGraphic" scale={w * 0.06} xChannelSelector="R" yChannelSelector="G" />
+            </filter>
             <g transform={`scale(${1 / w} ${1 / h})`}>
-              {strokes.map((d, i) => (
-                <path
-                  key={d}
-                  className="toninho__paint"
-                  d={d}
-                  pathLength={1}
-                  fill="none"
-                  stroke="#fff"
-                  strokeWidth={band * 1.5}
-                  strokeLinecap="round"
-                  style={{ '--at': i * 0.13, '--len': 0.2 } as CSSProperties}
-                />
-              ))}
+              <g filter={`url(#${id}-dry)`}>
+                {strokes.map((s) => (
+                  <path
+                    key={s.d}
+                    className="toninho__paint"
+                    d={s.d}
+                    pathLength={1}
+                    fill="none"
+                    stroke="#fff"
+                    strokeWidth={s.width}
+                    strokeLinecap="round"
+                    style={{ '--at': s.at, '--len': s.len } as CSSProperties}
+                  />
+                ))}
+              </g>
               {/* garante o Toninho inteiro no fim (cobre as frestas); quando termina, a máscara sai */}
-              <rect className="toninho__paint-fill" width={w} height={h} fill="#fff" onAnimationEnd={() => setPainting(false)} />
+              <rect className="toninho__paint-fill" width={w} height={h} fill="#fff" onAnimationEnd={finish} />
             </g>
           </mask>
         </svg>
       )}
       <div className="toninho__figure" style={{ mask, WebkitMask: mask }}>
-        <img className="toninho__layer" src={body} alt="" draggable={false} decoding="async" />
+        <img ref={bodyRef} className="toninho__layer" src={body} alt="" draggable={false} decoding="async" />
         <div className="toninho__head" style={{ transformOrigin: `${pct(pivot[0], w)} ${pct(pivot[1], h)}` }}>
-          <img className="toninho__layer" src={head} alt="" draggable={false} decoding="async" />
+          <img ref={headRef} className="toninho__layer" src={head} alt="" draggable={false} decoding="async" />
           <div className="toninho__eyes">
             {eyes.map((e) => (
               <span

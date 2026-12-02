@@ -160,14 +160,53 @@
   transform: scaleY(0.1);
 }
 
-/* Entrada: as pinceladas da máscara são "puxadas" (stroke-dashoffset), de cima para baixo. */
+/* Entrada: as pinceladas da máscara são "puxadas" (stroke-dashoffset), de cima para baixo, cada uma no ritmo
+   de uma mão (easing-brush). Até as camadas carregarem (.toninho--painting) não aparece nada, nem a ponta
+   redonda de uma pincelada parada. No fim, as frestas fecham num esmaecer curto e os olhos acendem. */
 .toninho--paint .toninho__paint {
   stroke-dasharray: 1;
-  animation: toninho-paint calc(var(--duration-paint) * var(--len)) var(--easing-standard)
+  stroke-dashoffset: 1;
+}
+.toninho--paint:not(.toninho--painting) .toninho__figure {
+  opacity: 0;
+}
+.toninho--painting .toninho__paint {
+  animation: toninho-paint calc(var(--duration-paint) * var(--len)) var(--easing-brush)
     calc(var(--duration-paint) * var(--at)) both;
 }
 .toninho--paint .toninho__paint-fill {
-  animation: amf-fade-in calc(var(--duration-paint) * 0.1) linear calc(var(--duration-paint) * 0.9) both;
+  opacity: 0;
+}
+.toninho--painting .toninho__paint-fill {
+  animation: amf-fade-in calc(var(--duration-paint) * 0.16) var(--easing-enter) calc(var(--duration-paint) * 0.84)
+    both;
+}
+.toninho--paint .toninho__eye {
+  transform: scaleY(0.06);
+}
+/* Acorda: os olhos acendem passando um pouco do tamanho e a cabeça assenta de leve. */
+.toninho--wake {
+  --head-enter: toninho-settle-head calc(var(--duration-slow) * 2.2) var(--easing-settle) backwards;
+}
+.toninho--wake .toninho__eye {
+  animation: toninho-eyes-on calc(var(--duration-slow) * 1.6) var(--easing-settle) backwards;
+}
+@keyframes toninho-eyes-on {
+  0% {
+    transform: scaleY(0.06);
+  }
+  55% {
+    transform: scaleY(1.12);
+  }
+  100% {
+    transform: scaleY(1);
+  }
+}
+@keyframes toninho-settle-head {
+  from {
+    rotate: -4deg;
+    translate: 0 1.5%;
+  }
 }
 @keyframes toninho-paint {
   from {
@@ -370,22 +409,39 @@
   flex-direction: column;
   min-height: 0;
 }
-/* Ao abrir: a moldura é pintada da esquerda para a direita; o texto entra depois. */
+/* Ao abrir: a moldura é pintada da esquerda para a direita, com a borda irregular de um pincel; o Toninho
+   sobe para a borda enquanto ela é pintada, e o texto entra depois. Tudo em clip-path, opacity e translate,
+   que o navegador anima fora da thread principal (ocupada pelo MindAR). */
 .amf-speech--paint .amf-speech__frame {
-  animation: amf-paint-wipe var(--duration-brush) var(--easing-enter) both;
+  animation: amf-brush-wipe calc(var(--duration-brush) * 1.2) var(--easing-brush) both;
 }
 .amf-speech--paint .amf-speech__content {
-  animation: amf-fade-in var(--duration-base) var(--easing-enter) calc(var(--duration-brush) * 0.6) both;
+  animation: amf-rise var(--duration-slow) var(--easing-enter) calc(var(--duration-brush) * 0.7) both;
 }
 .amf-speech--paint .amf-speech__toninho {
-  animation: amf-fade-in var(--duration-base) var(--easing-enter) both;
+  animation: amf-climb calc(var(--duration-slow) * 1.6) var(--easing-settle) calc(var(--duration-brush) * 0.25) both;
 }
-@keyframes amf-paint-wipe {
+@keyframes amf-climb {
   from {
-    clip-path: inset(0 100% 0 0);
+    opacity: 0;
+    translate: 0 28%;
+  }
+}
+
+/* Pincelada que revela da esquerda para a direita: a frente é recortada de forma irregular, como cerdas.
+   Os pontos ficam fora da caixa (-6%/106%) para não cortar a tinta que passa da borda. */
+@keyframes amf-brush-wipe {
+  from {
+    clip-path: polygon(-6% -6%, -8% -6%, -12% 0.2%, -9.5% 6.4%, -14% 12.7%, -10.5% 18.9%, -8.5% 25.1%, -13% 31.3%, -11% 37.6%, -15% 43.8%, -9% 50%, -12.5% 56.2%, -10% 62.4%, -14.5% 68.7%, -8.5% 74.9%, -11.5% 81.1%, -13.5% 87.3%, -9.5% 93.6%, -12% 99.8%, -10.5% 106%, -6% 106%);
   }
   to {
-    clip-path: inset(0 0 0 0);
+    clip-path: polygon(-6% -6%, 114% -6%, 110% 0.2%, 112.5% 6.4%, 108% 12.7%, 111.5% 18.9%, 113.5% 25.1%, 109% 31.3%, 111% 37.6%, 107% 43.8%, 113% 50%, 109.5% 56.2%, 112% 62.4%, 107.5% 68.7%, 113.5% 74.9%, 110.5% 81.1%, 108.5% 87.3%, 112.5% 93.6%, 110% 99.8%, 111.5% 106%, -6% 106%);
+  }
+}
+@keyframes amf-rise {
+  from {
+    opacity: 0;
+    translate: 0 var(--space-2);
   }
 }
 

@@ -136,7 +136,10 @@ estática. O `postinstall` copia esse arquivo.
   - `alert`: inclina a cabeça no erro, com olhos preocupados.
 - **Expressões:** o olho se desloca dentro de uma janela que o recorta (só `transform`). Os tempos estão
   em `components.css`: `duration-blink`, `duration-search`, `duration-nod`, `easing-loop` e `easing-settle`.
-- **Entrada:** tudo é revelado por pinceladas numa máscara SVG.
+- **Entrada:** depois que as camadas carregam, o Toninho é pintado por pinceladas numa máscara SVG, com
+  bordas de pincel seco (um filtro de ruído), e os olhos acendem no fim. As pinceladas ficam em `STROKES`,
+  no `Toninho.tsx`. Moldura da fala, botão e traço são revelados por uma pincelada de borda irregular
+  (`amf-brush-wipe`). O ritmo vem de `duration-paint`, `duration-brush` e `easing-brush`.
 - **Camadas de origem:** os PNG do 3D e o `olhos.json` ficam em `telas/toninho-camadas/`. Para gerar os
   .webp, rode `python3 scripts/export-toninho.py` na pasta `frontend` (precisa do Pillow). Se o render
   mudar, copie do `olhos.json` para o `Toninho.tsx` o tamanho, o ponto de giro e a posição dos olhos.

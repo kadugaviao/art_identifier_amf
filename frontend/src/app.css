@@ -48,6 +48,8 @@ body {
   width: 100%;
   height: var(--space-2);
   color: var(--color-brush);
+  /* primeiro o nanquim do parapeito; o Toninho é pintado sobre ele */
+  animation: amf-brush-wipe calc(var(--duration-brush) * 1.4) var(--easing-brush) both;
 }
 .home__text {
   display: flex;
@@ -63,11 +65,35 @@ body {
 }
 .home__start {
   margin-top: var(--space-6);
-  animation: amf-fade-in var(--duration-base) var(--easing-enter) both;
 }
 .home__note {
   margin: var(--space-3) 0 0;
   color: var(--color-text-muted);
+}
+/* Até as fontes chegarem (.home--ready), tudo espera parado no primeiro quadro (invisível). */
+/* (mais específico que as regras de animação abaixo: o atalho animation reativaria a animação) */
+.home:not(.home--ready) .home__stage *,
+.home:not(.home--ready) .home__text * {
+  animation-play-state: paused;
+}
+/* Texto e botão entram em sequência curta, enquanto o Toninho é pintado: ninguém espera a pintura
+   (em menos de meio segundo o botão está pronto). O botão é uma pincelada amarela sendo dada. */
+.home__title,
+.home__lead,
+.home__note {
+  animation: amf-rise calc(var(--duration-slow) * 1.4) var(--easing-enter) var(--rise-at, 0ms) both;
+}
+.home__lead {
+  --rise-at: 70ms;
+}
+.home__note {
+  --rise-at: 380ms;
+}
+.home__start .amf-btn__mancha {
+  animation: amf-brush-wipe var(--duration-brush) var(--easing-brush) 140ms both;
+}
+.home__start .amf-btn__label {
+  animation: amf-fade-in var(--duration-base) var(--easing-enter) 300ms both;
 }
 
 /* Deitado: Toninho de um lado, título e botão do outro. */
@@ -233,4 +259,11 @@ body {
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+/* Movimento reduzido: a tela inicial aparece pronta (o Toninho já some da pintura no componente). */
+@media (prefers-reduced-motion: reduce) {
+  .home * {
+    animation: none !important;
+  }
 }

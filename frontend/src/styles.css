@@ -92,7 +92,7 @@
   --duration-fast: 120ms;
   --duration-base: 200ms;
   --duration-slow: 320ms;
-  --duration-paint: 1600ms;
+  --duration-paint: 1800ms;
   --duration-brush: 420ms;
   --duration-idle: 4800ms;
   --duration-blink: 180ms;
@@ -103,6 +103,7 @@
   --easing-exit: cubic-bezier(0.4, 0, 1, 1);
   --easing-settle: cubic-bezier(0.16, 1, 0.3, 1);
   --easing-loop: cubic-bezier(0.37, 0, 0.63, 1);
+  --easing-brush: cubic-bezier(0.45, 0, 0.15, 1);
   --z-video: 0;
   --z-sheet: 10;
   --z-controls: 20;
