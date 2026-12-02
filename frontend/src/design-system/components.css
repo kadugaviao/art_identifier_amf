@@ -375,9 +375,8 @@
   left: var(--space-4);
   bottom: 100%;
   width: var(--size-toninho-scan);
-  /* Desce 22% da altura: a borda passa a 78%, onde termina a barra dos ombros entre os braços na vista de
-     três quartos (ela é inclinada: vai de 78% a 86%). Mais alto, aparecia o fundo da câmera entre os braços. */
-  transform: translateY(22%);
+  /* desce 13,3% da altura (a barra dos ombros fica a 86,8%): ela apoia na borda e os braços pendem por cima */
+  transform: translateY(13.3%);
 }
 .amf-speech__block {
   position: relative;

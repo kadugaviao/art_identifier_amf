@@ -18,8 +18,8 @@ type Eye = { cx: number; cy: number; w: number; h: number; rot: number };
 
 // Coordenadas em px dos renders de origem (telas/toninho-camadas/olhos.json); viram % da caixa.
 // pivot = topo do pescoço, onde a cabeça gira. rot em graus, horário.
-// A barra dos ombros (onde os braços pendem) termina a 86,8% da altura na vista de frente; na de três quartos,
-// inclinada, termina entre 78% e 86% (entre os braços, a partir de 78%).
+// A barra dos ombros (onde os braços pendem) fica a 86,8% da altura nas duas vistas (na de três quartos, a frente
+// da barra entre os braços foi repintada: o recorte do render a deixara transparente).
 const VIEWS: Record<'frente' | 'tres-quartos', { head: string; body: string; w: number; h: number; pivot: [number, number]; eyes: Eye[] }> = {
   frente: {
     head: frenteCabeca,
