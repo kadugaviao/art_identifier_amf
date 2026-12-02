@@ -88,6 +88,8 @@ export function ManchaFundo(props: P) {
  * Moldura da fala do Toninho: placa sólida (visor) com borda irregular em pincelada,
  * nanquim por fora (aparece sobre vídeo claro) e fiapos amarelos (aparecem sobre vídeo escuro).
  * Os traços não escalam com o tamanho (vector-effect) e ficam fora da área do texto (padding).
+ * A borda de cima fica no topo (y ≈ 0): a moldura estica com a altura do painel, e uma borda mais baixa
+ * abria um vão, que cresce com o painel, entre os ombros do Toninho (apoiados no topo) e a placa.
  */
 export function SpeechFrame(props: P) {
   const ns = { vectorEffect: 'non-scaling-stroke' } as const;
@@ -95,19 +97,19 @@ export function SpeechFrame(props: P) {
     <svg viewBox="0 0 400 300" preserveAspectRatio="none" {...deco} {...props}>
       <path
         className="frame__fill"
-        d="M10 12C120 6 280 8 392 10c4 70 2 190-2 280-110 4-270 6-382 2C4 200 6 90 10 12Z"
+        d="M10 3C120 0 280 1 392 2c4 78 2 198-2 288-110 4-270 6-382 2C4 200 6 90 10 3Z"
       />
       <g className="frame__ink" fill="none" strokeLinecap="round" strokeLinejoin="round">
         <path
           {...ns}
           strokeWidth="3"
-          d="M10 12C120 6 280 8 392 10c4 70 2 190-2 280-110 4-270 6-382 2C4 200 6 90 10 12Z"
+          d="M10 3C120 0 280 1 392 2c4 78 2 198-2 288-110 4-270 6-382 2C4 200 6 90 10 3Z"
         />
-        <path {...ns} strokeWidth="2" d="M6 17C110 9 260 10 396 7M4 296c116 3 276 1 390-5" />
+        <path {...ns} strokeWidth="2" d="M6 8C110 0 260 1 396-2M4 296c116 3 276 1 390-5" />
       </g>
       <g className="frame__accent" fill="none" strokeLinecap="round">
-        <path {...ns} strokeWidth="5" d="M16 8C80 3 160 4 232 6" />
-        <path {...ns} strokeWidth="2" d="M40 14c60-3 120-3 170-2" />
+        <path {...ns} strokeWidth="5" d="M16-1C80-6 160-5 232-3" />
+        <path {...ns} strokeWidth="2" d="M40 5c60-3 120-3 170-2" />
         <path {...ns} strokeWidth="4" d="M396 176c2 40 0 82-4 118" />
       </g>
     </svg>
